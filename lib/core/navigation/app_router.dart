@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/navigation/app_routes.dart';
+import 'package:vintage_journal/features/editor/application/editor_args.dart';
 import 'package:vintage_journal/features/calendar/presentation/calendar_screen.dart';
 import 'package:vintage_journal/features/editor/presentation/entry_editor_screen.dart';
 import 'package:vintage_journal/features/review/presentation/review_screen.dart';
@@ -57,7 +58,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.entryNew,
         builder: (context, state) => EntryEditorScreen(
-          date: _parseDate(state.uri.queryParameters['date']),
+          args: switch (state.extra) {
+            EditorArgs e => e,
+            _ => EditorArgs(date: _parseDate(state.uri.queryParameters['date'])),
+          },
+        ),
+      ),
+      GoRoute(
+        path: '/entry/:id',
+        builder: (context, state) => EntryEditorScreen(
+          args: EditorArgs(entryId: int.parse(state.pathParameters['id']!)),
         ),
       ),
       GoRoute(

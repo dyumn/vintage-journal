@@ -10,6 +10,9 @@ abstract final class AppRoutes {
 
   static const String entryNew = '/entry/new';
   static const String templates = '/templates';
+
+  /// Editor route for an existing entry.
+  static String entryEdit(int id) => '/entry/$id';
   static const String search = '/search';
   static const String themeDesign = '/profile/theme';
 
