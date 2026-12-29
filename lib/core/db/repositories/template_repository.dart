@@ -16,6 +16,25 @@ class TemplateRepository {
       _where((t) => t.isBuiltIn.equals(false));
   Stream<List<Template>> watchInspiration() => _where((t) => t.category.equals(inspirationCategory));
 
+  /// Inspiration prompt categories in id order (one-shot read).
+  Future<List<Template>> getInspiration() => (_db.select(_db.templates)
+        ..where((t) => t.category.equals(inspirationCategory))
+        ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+      .get();
+
+  /// Custom templates followed by built-in templates (one-shot read,
+  /// excluding Inspiration categories).
+  Future<List<Template>> getVisibleTemplates() async {
+    final rows = await (_db.select(_db.templates)
+          ..where((t) => t.category.isNotValue(inspirationCategory))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .get();
+    return [
+      ...rows.where((t) => !t.isBuiltIn),
+      ...rows.where((t) => t.isBuiltIn),
+    ];
+  }
+
   Stream<List<Template>> _where(Expression<bool> Function($TemplatesTable t) predicate) {
     final query = _db.select(_db.templates)..where(predicate)..orderBy([(t) => OrderingTerm.asc(t.id)]);
     return query.watch();

@@ -13,6 +13,10 @@ class TagRepository {
     return query.watch();
   }
 
+  /// All tags, by name (one-shot read).
+  Future<List<Tag>> getAll() =>
+      (_db.select(_db.tags)..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
+
   /// Ids of entries (including trashed ones) carrying [tagId].
   Stream<Set<int>> watchEntryIds(int tagId) {
     final query = _db.selectOnly(_db.entryTags)

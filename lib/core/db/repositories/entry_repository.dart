@@ -150,11 +150,17 @@ class EntryRepository {
   Future<int> addMedia(EntryMediaCompanion media) =>
       _db.into(_db.entryMedia).insert(media);
 
-  Stream<List<EntryMediaItem>> watchMedia(int entryId) {
-    final query = _db.select(_db.entryMedia)
+  Stream<List<EntryMediaItem>> watchMedia(int entryId) =>
+      _mediaQuery(entryId).watch();
+
+  /// Media attached to [entryId] in sort order (one-shot read).
+  Future<List<EntryMediaItem>> getMedia(int entryId) =>
+      _mediaQuery(entryId).get();
+
+  SimpleSelectStatement<$EntryMediaTable, EntryMediaItem> _mediaQuery(int entryId) {
+    return _db.select(_db.entryMedia)
       ..where((t) => t.entryId.equals(entryId))
       ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
-    return query.watch();
   }
 
   Future<void> removeMedia(int id) {
@@ -162,13 +168,21 @@ class EntryRepository {
   }
 
   /// Tags attached to [entryId], by name.
-  Stream<List<Tag>> watchTags(int entryId) {
-    final query = _db.select(_db.tags).join([
+  Stream<List<Tag>> watchTags(int entryId) =>
+      _tagsQuery(entryId).watch().map((rows) => [for (final r in rows) r.readTable(_db.tags)]);
+
+  /// Tags attached to [entryId], by name (one-shot read).
+  Future<List<Tag>> getTags(int entryId) async {
+    final rows = await _tagsQuery(entryId).get();
+    return [for (final r in rows) r.readTable(_db.tags)];
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _tagsQuery(int entryId) {
+    return _db.select(_db.tags).join([
       innerJoin(_db.entryTags, _db.entryTags.tagId.equalsExp(_db.tags.id)),
     ])
       ..where(_db.entryTags.entryId.equals(entryId))
       ..orderBy([OrderingTerm.asc(_db.tags.name)]);
-    return query.watch().map((rows) => [for (final r in rows) r.readTable(_db.tags)]);
   }
 
   /// Replaces the tag set of [entryId] with [tagIds].

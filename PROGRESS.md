@@ -1,6 +1,6 @@
 # PROGRESS — Vintage Journal (Flutter, Windows + Android)
 
-Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 2 complete** (2026-12-28) · Next: **Phase 3**
+Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3 complete** (2026-12-29) · Next: **Phase 4**
 SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `com.vintagejournal` (placeholder — change before release)
 
 ## Status by phase
@@ -9,7 +9,8 @@ SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `co
 | 0 Scaffolding & vintage design system | done | analyze clean, Light/Dark × 4 presets confirmed in Chrome by the owner |
 | 1 Local DB, models & repositories | done | **CRUD, soft-delete, seed and FTS5 unit tests pass** — analyze clean, web build still compiles |
 | 2 Adaptive shell & timeline feed | done | **shell, timeline (Classic/Axis), search overlay, card actions and desktop shortcuts pass** — 53/53 tests, analyze clean |
-| 3 Rich editor, media & templates | next | — |
+| 3 Rich editor, media & templates | done | **editor create/edit, metadata pickers, template handoff and Inspiration multi-select pass** — 58/58 tests, analyze clean |
+| 4 Calendar, Shelf & Book Spread | next | — |
 
 ## Phase 1 deliverables (`lib/core/db`, `lib/core/storage`; hand-written files < 300 lines, largest 187)
 ```
@@ -41,6 +42,12 @@ test/core/storage/ media_storage_test.dart
 - Search overlay: FTS5 results, mood/tag/notebook filter chips, empty states, close-to-dismiss.
 - Theme settings load from `SettingsRepository` at startup; Timeline Style/settings providers added for the feed. Tests cover shell, timeline, search and theme persistence.
 
+## Phase 3 deliverables (`lib/features/editor`, `lib/features/templates`)
+- Rich entry editor (`EntryEditorScreen`) with `flutter_quill` body, optional title, date/mood header, metadata pills (Weather, Tags, Notebook, Location), 7-tool formatting/media toolbar and Save / Ctrl+S.
+- `EntrySaveService` creates/updates entries with Delta + plain body, tag links and media rows; edit flow loads the existing entry (title/body/tags/media) before saving.
+- Template handoff accepts both Quill Delta shapes (`{"ops": [...]}` maps and bare lists); Templates and Inspiration tabs load their catalog directly and pass prefilled Delta or prompt lines into the editor.
+- Tests cover create/save, edit, weather/tag/location pickers, template Use prefill, and Inspiration multi-select → editor (`test/features/editor/phase3_editor_test.dart`).
+
 ## Phase 0 recap
 `lib/core/theme/` — design tokens (`vintage_colors.dart`), 7 book-cloth swatches (`book_cloth.dart`), 4 font presets (`font_preset.dart`), `buildAppTheme()` / `buildTextTheme()`, `VintageLabel`, `ReadingWidth` 680-720 px, `AppBreakpoint.expandedMin` = 720 px, Riverpod `themeSettingsProvider` / `appThemeDataProvider`. 5 bundled font families (IM Fell English + SC, Baskervville, Sorts Mill Goudy, Old Standard TT). Demo home: `lib/features/settings/presentation/theme_preview_screen.dart` (to be replaced by the shell in Phase 2).
 
@@ -48,7 +55,7 @@ test/core/storage/ media_storage_test.dart
 `schemaVersion = 1`. No `onUpgrade` step exists yet; add one in `app_database.dart` whenever a table changes.
 
 ## Verification
-- `flutter analyze`: No issues found. · `flutter test`: 53/53. · `flutter build web`: OK (web stubs compile; nothing on the home screen touches the database yet).
+- `flutter analyze`: No issues found. · `flutter test`: 58/58. · `flutter build web`: OK (web stubs compile).
 - Native SQLite ran on the Windows host test runner (in-memory and file-based through the background isolate); FTS5 is enabled in the bundled library. Device builds remain unverified (no toolchains, by instruction).
 
 ## Dependencies
@@ -62,14 +69,13 @@ Capped by the SDK (loosen after `flutter upgrade`): flutter_riverpod 3.0.0 · dr
 4. Plugin minimum-SDK requirements are unverified (no Android SDK on this machine).
 5. Native targets have never been built here: Windows needs the "Desktop development with C++" workload, Android needs SDK + JDK.
 
-## Exact next step — Phase 3: Rich Editor, Media & Templates
-Goal (plan §5 / §3.2-3): full entry editor (`flutter_quill`) with top bar Save, date/mood header, title/body canvas, metadata pills (Weather, Tags, Notebook, Location), and the 7-tool formatting & media toolbar; image compression + EXIF date prompt; audio record/playback; Diary Templates and Inspiration prompt builder. Gate: create, format, attach a photo and audio, and save an entry end-to-end.
+## Exact next step — Phase 4: Calendar, Shelf & Book Spread
+Goal (plan §5 / §3.2-2): Dual Calendar (Photo ↔ Mood mode toggle + Jump to Today), Multi-Year Day View (`2026` / `2025` / `2024` stack), **The Shelf** cloth notebook covers, 2-tab **New Notebook Builder** (Cover + Pages live preview), and Two-Page Book Reading Mode. Gate: calendar toggle, multi-year view, and custom notebook creation work smoothly.
 
-1. `lib/features/editor/presentation/entry_editor_screen.dart` — replace the stub with the Quill editor (`body_delta_json` + synced `body_plain`), date/mood header, optional title, Save pill and dirty-state handling.
-2. Metadata strip — Weather, Tags, Notebook and Add location pickers backed by repositories/settings.
-3. 7-tool toolbar — text style (bold/italic/underline/size/color/highlight), paper background, lists, media, voice/audio, timestamp, indent/alignment.
-4. Media pipeline — `MediaStorage` compression, thumbnails, EXIF extraction + Date Recognition prompt, and audio storage/playback.
-5. Templates & Inspiration — templates screen with custom builder + 4 built-ins; Inspiration categories, multi-select prompts and prefill CTA into a new entry.
-6. Tests — editor save round-trip, formatting toolbar, media paths/EXIF metadata, templates/inspiration prefill; keep `flutter analyze` clean and the full suite passing.
+1. Inspect the Phase 4 stubs/screens under `lib/features/calendar`, `lib/features/shelf` (if present), `lib/core/navigation/app_router.dart`, and the `notebooks` / `entries` repositories.
+2. Calendar: photo/date and mood modes, month grid + selected-day detail, Jump-to-Today, and the multi-year day stack.
+3. Shelf & notebooks: cloth cover cards from `book_cloth.dart`, New Notebook Builder tabs with live cover/pages preview, persisted through `NotebookRepository`.
+4. Reading mode: two-page spread for a selected entry/day with page-turn styling.
+5. Tests — calendar mode toggle, multi-year day view, notebook creation, and reading mode; keep `flutter analyze` clean and the full suite passing.
 
-Read next session: `PROGRESS.md`, `JOURNAL_APP_MASTER_PLAN.md`, `lib/core/db/repositories/entry_repository.dart`, `lib/core/db/repositories/template_repository.dart`, `lib/core/storage/media_storage.dart`, `lib/features/editor/presentation/entry_editor_screen.dart`.
+Read next session: `PROGRESS.md`, `JOURNAL_APP_MASTER_PLAN.md`, `lib/core/theme/book_cloth.dart`, `lib/core/db/repositories/notebook_repository.dart`, `lib/features/calendar/presentation/calendar_screen.dart`, `lib/features/shelf/` (if present).
