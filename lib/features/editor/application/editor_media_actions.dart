@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/db/app_database.dart' show EntryMediaCompanion;
 import 'package:vintage_journal/core/media/media_gate.dart';
@@ -36,9 +37,22 @@ class MediaDraft {
 
 String _newId() => DateTime.now().microsecondsSinceEpoch.toString();
 
+const String _webMediaNotice =
+    'Photo, video, and audio attachments save locally on Windows & Android.';
+
+void _showWebMediaNotice(BuildContext context) {
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    const SnackBar(content: Text(_webMediaNotice)),
+  );
+}
+
 /// Media tool: picker → copy into `MediaStorage` → EXIF Date Recognition
 /// prompt. Returns null when nothing was picked.
 Future<MediaPickResult?> pickMedia(WidgetRef ref, BuildContext context, {required DateTime entryDate}) async {
+  if (kIsWeb) {
+    _showWebMediaNotice(context);
+    return null;
+  }
   final choice = await showMediaSheet(context);
   if (choice == null || !context.mounted) return null;
   final gate = ref.read(mediaGateProvider);
@@ -81,6 +95,10 @@ class MediaPickResult {
 
 /// Audio tool: recorder + playback sheet, stored under `media/audio`.
 Future<MediaDraft?> recordAudio(WidgetRef ref, BuildContext context) async {
+  if (kIsWeb) {
+    _showWebMediaNotice(context);
+    return null;
+  }
   final storage = await ref.read(mediaStorageProvider.future);
   if (!context.mounted) return null;
   final path = await showAudioSheet(

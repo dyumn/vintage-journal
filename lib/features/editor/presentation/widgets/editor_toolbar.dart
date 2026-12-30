@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 
 /// One of the seven bottom-bar tools (plan §3.2-3).
@@ -14,7 +15,9 @@ const List<({EditorTool tool, IconData icon, String label})> editorTools = [
   (tool: EditorTool.align, icon: Icons.format_align_left, label: 'Indent / align'),
 ];
 
-/// Bottom bar with exactly seven equally spaced tools.
+/// Seven equally spaced tools. On desktop (`>= 720 px`) the toolbar floats in
+/// a compact pill capped to the editor folio width; on mobile it spans the
+/// bottom edge.
 class EditorToolbar extends StatelessWidget {
   const EditorToolbar({super.key, required this.onTool, this.busy = false});
 
@@ -24,26 +27,56 @@ class EditorToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
+    final desktop =
+        MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedMin;
+    final row = Row(
+      children: [
+        for (final t in editorTools)
+          Expanded(
+            child: IconButton(
+              key: ValueKey('tool-${t.tool.name}'),
+              tooltip: t.label,
+              iconSize: 24,
+              icon: Icon(t.icon),
+              onPressed: busy ? null : () => onTool(t.tool),
+            ),
+          ),
+      ],
+    );
+    if (desktop) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: DesktopPane.editorFolioMax),
+            child: Container(
+              key: const ValueKey('editor-toolbar'),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: colors.bgSurface,
+                borderRadius: BorderRadius.circular(VintageRadii.pill),
+                border: Border.all(color: colors.borderHairline),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: row,
+            ),
+          ),
+        ),
+      );
+    }
     return Material(
       color: colors.bgCanvas,
       child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-          child: Row(
-            children: [
-              for (final t in editorTools)
-                Expanded(
-                  child: IconButton(
-                    key: ValueKey('tool-${t.tool.name}'),
-                    tooltip: t.label,
-                    iconSize: 24,
-                    icon: Icon(t.icon),
-                    onPressed: busy ? null : () => onTool(t.tool),
-                  ),
-                ),
-            ],
-          ),
+          child: row,
         ),
       ),
     );

@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/db/database_providers.dart';
-import 'package:vintage_journal/core/db/repositories/entry_repository.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 import 'package:vintage_journal/features/editor/application/quill_text.dart';
 
 /// Everything the editor form holds when Save is pressed.
@@ -48,7 +48,7 @@ class EntryDraft {
 class EntrySaveService {
   EntrySaveService(this._entries);
 
-  final EntryRepository _entries;
+  final EntryStore _entries;
 
   /// Returns the entry id. [existing] null creates a new entry.
   Future<int> save({Entry? existing, required EntryDraft draft}) async {

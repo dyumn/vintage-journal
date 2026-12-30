@@ -13,6 +13,7 @@ import 'package:vintage_journal/features/editor/application/quill_text.dart';
 import 'package:vintage_journal/features/editor/domain/editor_options.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/editor_canvas.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/editor_date_header.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/editor_folio.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/editor_top_bar.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/editor_toolbar.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/toolbar_sheets.dart';
@@ -136,12 +137,15 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
               onBack: () => Navigator.of(context).maybePop(),
               onSave: _save,
               busy: _busy,
+              moodLabel: _moodId == null ? null : 'Mood',
+              notebookLabel: _notebookName,
             ),
             Expanded(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: Consumer(
+                  constraints: const BoxConstraints(maxWidth: 780),
+                  child: EditorFolio(
+                    child: Consumer(
                     builder: (context, ref, _) => ref.watch(moodRepositoryProvider).when(
                       data: (repo) => StreamBuilder<List<Mood>>(
                         stream: repo.watchAll(),
@@ -174,6 +178,7 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
                       loading: () => const Center(child: CircularProgressIndicator()),
                       error: (_, _) => const Center(child: Text('Could not open the journal.')),
                     ),
+                  ),
                   ),
                 ),
               ),

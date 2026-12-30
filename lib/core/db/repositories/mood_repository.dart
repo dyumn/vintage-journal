@@ -1,8 +1,10 @@
+// ignore_for_file: annotate_overrides
 import 'package:drift/drift.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 
 /// Moods for the mood selector, calendar and Mood Score graph.
-class MoodRepository {
+class MoodRepository implements MoodStore {
   MoodRepository(this._db);
 
   final AppDatabase _db;

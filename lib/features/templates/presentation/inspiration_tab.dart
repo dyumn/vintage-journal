@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/db/database_providers.dart';
 import 'package:vintage_journal/core/db/repositories/template_repository.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/application/editor_args.dart';
 
@@ -191,13 +192,13 @@ class _PromptRow extends StatelessWidget {
       color: selected ? colors.bgElevated : colors.bgSurface,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(VintageRadii.card),
         side: BorderSide(
           color: selected ? colors.accentPrimary : colors.borderHairline,
         ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(VintageRadii.card),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

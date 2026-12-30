@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
-import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/domain/editor_options.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/picker_layout.dart';
 
-/// Bottom sheets for the metadata strip: Weather, Notebook, Location.
+/// Weather, Notebook and Location pickers for the metadata strip.
 
-Future<Weather?> showWeatherSheet(BuildContext context, String? selected) async {
+Future<Weather?> showWeatherSheet(BuildContext context, String? selected) {
   return _sheet<Weather>(
     context,
     title: 'Weather',
@@ -88,12 +88,15 @@ class _LocationDialogState extends State<_LocationDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Add location'),
-      content: TextField(
-        key: const ValueKey('location-input'),
-        controller: _controller,
-        autofocus: true,
-        decoration: const InputDecoration(hintText: 'City, place…'),
-        onSubmitted: (value) => Navigator.pop(context, value),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: TextField(
+          key: const ValueKey('location-input'),
+          controller: _controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'City, place…'),
+          onSubmitted: (value) => Navigator.pop(context, value),
+        ),
       ),
       actions: [
         TextButton(
@@ -109,24 +112,20 @@ class _LocationDialogState extends State<_LocationDialog> {
   }
 }
 
-Future<T?> _sheet<T>(BuildContext context, {required String title, required Widget child}) {
-  final colors = VintageColors.of(context);
-  return showModalBottomSheet<T>(
-    context: context,
-    backgroundColor: colors.bgSurface,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-          Flexible(child: SingleChildScrollView(child: child)),
-        ],
-      ),
+Future<T?> _sheet<T>(
+  BuildContext context, {
+  required String title,
+  required Widget child,
+}) {
+  return showCompactPicker<T>(
+    context,
+    builder: (context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PickerTitle(title),
+        Flexible(child: SingleChildScrollView(child: child)),
+      ],
     ),
   );
 }

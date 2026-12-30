@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vintage_journal/core/navigation/app_routes.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/features/timeline/application/timeline_providers.dart';
+import 'package:vintage_journal/features/timeline/presentation/desktop_home.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/backfill_strip.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/month_header.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/timeline_entry_tile.dart';
@@ -15,6 +17,9 @@ class TimelineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width >= AppBreakpoint.desktopMin) {
+      return const DesktopHome();
+    }
     return Scaffold(
       body: Consumer(
         builder: (context, ref, child) {

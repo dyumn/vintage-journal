@@ -1,30 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/storage/media_storage.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/picker_layout.dart';
 
 import 'media_preview_stub.dart' if (dart.library.io) 'media_preview_io.dart';
 
 /// Media tool sheet: photo / video picker + gallery shortcut.
 Future<MediaChoice?> showMediaSheet(BuildContext context) {
-  return showModalBottomSheet<MediaChoice>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (choice, icon, label) in const [
-            (MediaChoice.photo, Icons.add_a_photo_outlined, 'Add photo'),
-            (MediaChoice.video, Icons.videocam_outlined, 'Add video'),
-            (MediaChoice.gallery, Icons.photo_library_outlined, 'Open gallery'),
-          ])
-            ListTile(
-              key: ValueKey('media-${choice.name}'),
-              leading: Icon(icon),
-              title: Text(label),
-              onTap: () => Navigator.pop(context, choice),
-            ),
-        ],
-      ),
+  return showCompactPicker<MediaChoice>(
+    context,
+    builder: (context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const PickerTitle('Add media'),
+        for (final (choice, icon, label) in const [
+          (MediaChoice.photo, Icons.add_a_photo_outlined, 'Add photo'),
+          (MediaChoice.video, Icons.videocam_outlined, 'Add video'),
+          (MediaChoice.gallery, Icons.photo_library_outlined, 'Open gallery'),
+        ])
+          ListTile(
+            key: ValueKey('media-${choice.name}'),
+            leading: Icon(icon),
+            title: Text(label),
+            onTap: () => Navigator.pop(context, choice),
+          ),
+      ],
     ),
   );
 }
@@ -84,7 +85,7 @@ class MediaThumb extends StatelessWidget {
           height: 64,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(VintageRadii.card),
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
           ),
           child: isAudio

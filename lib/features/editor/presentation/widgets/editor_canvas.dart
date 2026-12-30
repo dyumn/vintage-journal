@@ -62,8 +62,11 @@ class EditorCanvas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
-    final paper = PaperTint.byKey(paperKey).paperColor(colors.bgSurface);
     final theme = Theme.of(context);
+    final paper = PaperTint.byKey(paperKey).paperColor(
+      colors.bgSurface,
+      brightness: theme.brightness,
+    );
     return ColoredBox(
       key: const ValueKey('editor-paper'),
       color: paper,
@@ -120,15 +123,18 @@ class EditorCanvas extends StatelessWidget {
                         ),
                       ),
                       Expanded(
-                        child: QuillEditor.basic(
-                          focusNode: focusNode,
-                          scrollController: scrollController,
-                          configurations: QuillEditorConfigurations(
-                            controller: quill,
-                            placeholder: 'Start writing…',
-                            padding: EdgeInsets.zero,
-                            autoFocus: false,
-                            minHeight: 120,
+                        child: KeyedSubtree(
+                          key: const ValueKey('entry-editor-quill'),
+                          child: QuillEditor.basic(
+                            focusNode: focusNode,
+                            scrollController: scrollController,
+                            configurations: QuillEditorConfigurations(
+                              controller: quill,
+                              placeholder: 'Start writing…',
+                              padding: EdgeInsets.zero,
+                              autoFocus: false,
+                              minHeight: 120,
+                            ),
                           ),
                         ),
                       ),

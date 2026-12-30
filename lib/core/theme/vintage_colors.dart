@@ -11,6 +11,8 @@ class VintageColors extends ThemeExtension<VintageColors> {
     required this.inkPrimary,
     required this.inkSecondary,
     required this.accentPrimary,
+    required this.spine,
+    required this.onSpine,
   });
 
   /// Light Mode - Parchment.
@@ -22,6 +24,8 @@ class VintageColors extends ThemeExtension<VintageColors> {
     inkPrimary: Color(0xFF1E252B),
     inkSecondary: Color(0xFF63696F),
     accentPrimary: Color(0xFF4E6E5D),
+    spine: Color(0xFF2C3530),
+    onSpine: Color(0xFFF1EDE2),
   );
 
   /// Dark Mode - Obsidian Matte.
@@ -33,6 +37,8 @@ class VintageColors extends ThemeExtension<VintageColors> {
     inkPrimary: Color(0xFFE4E2DD),
     inkSecondary: Color(0xFF9A9891),
     accentPrimary: Color(0xFF7EA38F),
+    spine: Color(0xFF131315),
+    onSpine: Color(0xFFE4E2DD),
   );
 
   /// Primary app background.
@@ -56,6 +62,12 @@ class VintageColors extends ThemeExtension<VintageColors> {
   /// Primary CTA (`+`, `Save`), active toggles, streak fill.
   final Color accentPrimary;
 
+  /// Desktop left cloth spine background.
+  final Color spine;
+
+  /// Ink used on top of [spine].
+  final Color onSpine;
+
   /// The palette of the theme enclosing [context].
   static VintageColors of(BuildContext context) {
     return Theme.of(context).extension<VintageColors>()!;
@@ -70,6 +82,8 @@ class VintageColors extends ThemeExtension<VintageColors> {
     Color? inkPrimary,
     Color? inkSecondary,
     Color? accentPrimary,
+    Color? spine,
+    Color? onSpine,
   }) {
     return VintageColors(
       bgCanvas: bgCanvas ?? this.bgCanvas,
@@ -79,6 +93,8 @@ class VintageColors extends ThemeExtension<VintageColors> {
       inkPrimary: inkPrimary ?? this.inkPrimary,
       inkSecondary: inkSecondary ?? this.inkSecondary,
       accentPrimary: accentPrimary ?? this.accentPrimary,
+      spine: spine ?? this.spine,
+      onSpine: onSpine ?? this.onSpine,
     );
   }
 
@@ -96,6 +112,8 @@ class VintageColors extends ThemeExtension<VintageColors> {
       inkPrimary: Color.lerp(inkPrimary, other.inkPrimary, t)!,
       inkSecondary: Color.lerp(inkSecondary, other.inkSecondary, t)!,
       accentPrimary: Color.lerp(accentPrimary, other.accentPrimary, t)!,
+      spine: Color.lerp(spine, other.spine, t)!,
+      onSpine: Color.lerp(onSpine, other.onSpine, t)!,
     );
   }
 }
