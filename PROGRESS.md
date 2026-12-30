@@ -1,6 +1,6 @@
 # PROGRESS — Vintage Journal (Flutter, Windows + Android)
 
-Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3 complete** (2026-12-29) · Next: **Phase 4**
+Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3.5 complete** (2026-12-30) · Next: **Phase 4** (`phase-4-calendar-shelf`)
 SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `com.vintagejournal` (placeholder — change before release)
 
 ## Status by phase
@@ -10,6 +10,7 @@ SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `co
 | 1 Local DB, models & repositories | done | **CRUD, soft-delete, seed and FTS5 unit tests pass** — analyze clean, web build still compiles |
 | 2 Adaptive shell & timeline feed | done | **shell, timeline (Classic/Axis), search overlay, card actions and desktop shortcuts pass** — 53/53 tests, analyze clean |
 | 3 Rich editor, media & templates | done | **editor create/edit, metadata pickers, template handoff and Inspiration multi-select pass** — 58/58 tests, analyze clean |
+| 3.5 Desktop UX, web preview & vintage polish | done | **3-pane Home, folio editor, compact pickers and mobile bottom bar pass** — 61/61 tests, analyze clean |
 | 4 Calendar, Shelf & Book Spread | next | — |
 
 ## Phase 1 deliverables (`lib/core/db`, `lib/core/storage`; hand-written files < 300 lines, largest 187)
@@ -47,6 +48,14 @@ test/core/storage/ media_storage_test.dart
 - `EntrySaveService` creates/updates entries with Delta + plain body, tag links and media rows; edit flow loads the existing entry (title/body/tags/media) before saving.
 - Template handoff accepts both Quill Delta shapes (`{"ops": [...]}` maps and bare lists); Templates and Inspiration tabs load their catalog directly and pass prefilled Delta or prompt lines into the editor.
 - Tests cover create/save, edit, weather/tag/location pickers, template Use prefill, and Inspiration multi-select → editor (`test/features/editor/phase3_editor_test.dart`).
+
+## Phase 3.5 deliverables (`lib/core/preview`, `lib/features/shell`, `lib/features/timeline`, `lib/features/editor`)
+- Web preview fallback: store interfaces in `lib/core/db/repositories/journal_stores.dart` implemented by both the Drift repositories and seeded in-memory preview stores under `lib/core/preview/`. `main.dart` overrides all six repository providers when `kIsWeb`, so the browser preview runs a full seeded journal (entries, moods, tags, notebooks, templates/inspiration, settings) without native SQLite.
+- Vintage radii tokens in `layout_tokens.dart`: `16` outer folio sheets/dialogs, `12` inner cards/photo frames/fields, `999` pills/buttons/mood chips/backfill tags; theme cards, buttons, chips and inputs aligned to them.
+- Adaptive shell (`adaptive_shell.dart`): `<720` unchanged 5-slot mobile bottom bar (Diary, Calendar, raised `+`, Review, Profile); `720–1099` existing rail; `>=1100` 3-pane desktop Home with a 220px cloth spine (title, nav, Light/Dark toggle, `< 2026 >` year switcher, dotted Jan–Dec jumper), a centered 760px folio sheet (notebook label, Search `Ctrl+K`, serif date hero, `+ Write today's entry`, today's cards + recent timeline, `"How are you feeling?"` 8 pastel mood pills) and a 280px companion rail (memory card, On This Day / italic quote, `"A few days to return to"` backfill pills).
+- Entry Editor on `>=720`: centered 780px folio sheet (16px radius, hairline border, canvas margins), top bar with Back, title/date-time, Mood/Notebook pills, overflow and Save, plus a floating 7-icon toolbar capped to the folio width. Metadata and formatting pickers open as compact 420px centered dialogs on desktop and stay as bottom sheets on mobile.
+- Tests added: `test/features/shell/desktop_ux_test.dart` (3-pane `1440x900` Home, `390x844` 5-slot bottom bar, `1440x900` editor folio/toolbar/picker width).
+- Known limitation: web media capture/playback depends on browser plugins and may be unavailable in preview; text, metadata, tags, search, templates and save all work in memory.
 
 ## Phase 0 recap
 `lib/core/theme/` — design tokens (`vintage_colors.dart`), 7 book-cloth swatches (`book_cloth.dart`), 4 font presets (`font_preset.dart`), `buildAppTheme()` / `buildTextTheme()`, `VintageLabel`, `ReadingWidth` 680-720 px, `AppBreakpoint.expandedMin` = 720 px, Riverpod `themeSettingsProvider` / `appThemeDataProvider`. 5 bundled font families (IM Fell English + SC, Baskervville, Sorts Mill Goudy, Old Standard TT). Demo home: `lib/features/settings/presentation/theme_preview_screen.dart` (to be replaced by the shell in Phase 2).

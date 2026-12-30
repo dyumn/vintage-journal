@@ -4,14 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/media/media_gate.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/picker_layout.dart';
 
 /// Voice / audio sheet: record button with elapsed time, then a playback
 /// row. Returns the recorded file path when the user taps "Add".
 Future<String?> showAudioSheet(BuildContext context, {required String outputPath}) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isDismissible: false,
-    showDragHandle: true,
+  return showCompactPicker<String>(
+    context,
     builder: (context) => _AudioSheet(outputPath: outputPath),
   );
 }

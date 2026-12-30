@@ -52,6 +52,13 @@ class PaperTint {
   }
 
   /// Paper colour that stays readable in Light and Dark: the tint blended
-  /// 18 % over the theme surface.
-  Color paperColor(Color surface) => Color.alphaBlend(color.withValues(alpha: 0.18), surface);
+  /// 18 % over the theme surface. The default paper stays the crisp surface
+  /// (`#1E1E20` Obsidian) in Dark mode instead of washing it grey.
+  Color paperColor(
+    Color surface, {
+    Brightness brightness = Brightness.light,
+  }) {
+    if (brightness == Brightness.dark && key == all.first.key) return surface;
+    return Color.alphaBlend(color.withValues(alpha: 0.18), surface);
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/application/quill_text.dart';
 
@@ -35,7 +36,7 @@ class EditorDateHeader extends StatelessWidget {
     );
     return InkWell(
       key: const ValueKey('editor-date'),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(VintageRadii.card),
       onTap: onPickDate,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),

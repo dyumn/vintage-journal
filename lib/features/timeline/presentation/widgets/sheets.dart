@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/timeline/application/timeline_actions.dart';
 import 'package:vintage_journal/features/timeline/application/timeline_providers.dart';
@@ -55,7 +56,7 @@ class _CommentSheetState extends ConsumerState<CommentSheet> {
             decoration: InputDecoration(
               hintText: 'A note to your past self…',
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(VintageRadii.card),
               ),
             ),
             onSubmitted: (_) => _save(),

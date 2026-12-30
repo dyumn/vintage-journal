@@ -1,10 +1,12 @@
+// ignore_for_file: annotate_overrides
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 
 /// Diary templates (built-in + custom) and Inspiration prompt categories.
-class TemplateRepository {
+class TemplateRepository implements TemplateStore {
   TemplateRepository(this._db);
 
   final AppDatabase _db;

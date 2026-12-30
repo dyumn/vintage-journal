@@ -25,13 +25,16 @@ class EditorPrefill {
 
 /// Route arguments for [EntryEditorScreen].
 class EditorArgs {
-  const EditorArgs({this.entryId, this.date, this.prefill});
+  const EditorArgs({this.entryId, this.date, this.prefill, this.moodId});
 
   /// Existing entry to edit; null creates a new one.
   final int? entryId;
 
   /// Day a new entry is for; null for today.
   final DateTime? date;
+
+  /// Mood chosen before opening the editor (e.g. desktop mood pills).
+  final int? moodId;
 
   final EditorPrefill? prefill;
 

@@ -1,10 +1,12 @@
+// ignore_for_file: annotate_overrides
 import 'package:drift/drift.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/db/entry_search_index.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 
 /// Entries plus their attached rows (comments, media, tags). Active entries
 /// have `deletedAt == null`; the Recycle Bin lists the rest.
-class EntryRepository {
+class EntryRepository implements EntryStore {
   EntryRepository(this._db);
 
   final AppDatabase _db;

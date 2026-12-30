@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/db/database_providers.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/application/editor_args.dart';
 import 'package:vintage_journal/features/editor/application/quill_text.dart';
@@ -80,7 +81,7 @@ class TemplateCard extends StatelessWidget {
       color: colors.bgSurface,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(VintageRadii.card),
         side: BorderSide(color: colors.borderHairline),
       ),
       child: Padding(

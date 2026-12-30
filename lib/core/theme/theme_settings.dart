@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/db/database_providers.dart';
-import 'package:vintage_journal/core/db/repositories/settings_repository.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 import 'package:vintage_journal/core/theme/app_theme.dart';
 import 'package:vintage_journal/core/theme/font_preset.dart';
 
@@ -63,7 +63,7 @@ class ThemeSettingsNotifier extends Notifier<ThemeSettings> {
   }
 
   /// The settings store, or null when it is unavailable on this platform.
-  Future<SettingsRepository?> _repository() async {
+  Future<SettingsStore?> _repository() async {
     try {
       return await ref.read(settingsRepositoryProvider.future);
     } catch (_) {

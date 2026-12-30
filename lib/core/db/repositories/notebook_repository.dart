@@ -1,8 +1,10 @@
+// ignore_for_file: annotate_overrides
 import 'package:drift/drift.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 
 /// The Shelf: notebooks in display order.
-class NotebookRepository {
+class NotebookRepository implements NotebookStore {
   NotebookRepository(this._db);
 
   final AppDatabase _db;

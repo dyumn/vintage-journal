@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:vintage_journal/core/theme/app_text_theme.dart';
 import 'package:vintage_journal/core/theme/font_preset.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/core/theme/vintage_typography.dart';
+
+const StadiumBorder _pillShape = StadiumBorder();
 
 /// Builds the app theme: Parchment (light) or Obsidian Matte (dark) colours
 /// combined with one of the four vintage font presets.
@@ -13,6 +16,8 @@ ThemeData buildAppTheme({
   final colors = brightness == Brightness.dark
       ? VintageColors.obsidian
       : VintageColors.parchment;
+  final folioRadius = BorderRadius.circular(VintageRadii.folio);
+  final cardRadius = BorderRadius.circular(VintageRadii.card);
 
   return ThemeData(
     brightness: brightness,
@@ -32,9 +37,54 @@ ThemeData buildAppTheme({
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: cardRadius,
         side: BorderSide(color: colors.borderHairline),
       ),
+    ),
+    filledButtonTheme: const FilledButtonThemeData(
+      style: ButtonStyle(shape: WidgetStatePropertyAll(_pillShape)),
+    ),
+    elevatedButtonTheme: const ElevatedButtonThemeData(
+      style: ButtonStyle(shape: WidgetStatePropertyAll(_pillShape)),
+    ),
+    outlinedButtonTheme: const OutlinedButtonThemeData(
+      style: ButtonStyle(shape: WidgetStatePropertyAll(_pillShape)),
+    ),
+    textButtonTheme: const TextButtonThemeData(
+      style: ButtonStyle(shape: WidgetStatePropertyAll(_pillShape)),
+    ),
+    chipTheme: ChipThemeData(
+      shape: const StadiumBorder(),
+      backgroundColor: colors.bgElevated,
+      side: BorderSide(color: colors.borderHairline),
+      selectedColor: colors.bgElevated,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: cardRadius),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: cardRadius,
+        borderSide: BorderSide(color: colors.borderHairline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: cardRadius,
+        borderSide: BorderSide(color: colors.accentPrimary),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: colors.bgSurface,
+      elevation: 6,
+      shape: RoundedRectangleBorder(borderRadius: folioRadius),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: colors.bgSurface,
+      modalBackgroundColor: colors.bgSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(VintageRadii.folio)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: colors.bgSurface,
+      shape: RoundedRectangleBorder(borderRadius: cardRadius),
     ),
     extensions: [colors, VintageTypography(preset: fontPreset)],
   );

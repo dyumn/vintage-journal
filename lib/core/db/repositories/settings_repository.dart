@@ -1,14 +1,16 @@
+// ignore_for_file: annotate_overrides
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart' show Brightness;
 import 'package:vintage_journal/core/db/app_database.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 import 'package:vintage_journal/core/theme/font_preset.dart';
 import 'package:vintage_journal/core/theme/theme_settings.dart';
 
 /// Key / JSON-value settings store, plus typed accessors for the Theme Design
 /// settings (Light/Dark + font preset).
-class SettingsRepository {
+class SettingsRepository implements SettingsStore {
   SettingsRepository(this._db);
 
   final AppDatabase _db;

@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/db/database_connection.dart';
 import 'package:vintage_journal/core/db/repositories/entry_repository.dart';
+import 'package:vintage_journal/core/db/repositories/journal_stores.dart';
 import 'package:vintage_journal/core/db/repositories/mood_repository.dart';
 import 'package:vintage_journal/core/db/repositories/notebook_repository.dart';
 import 'package:vintage_journal/core/db/repositories/settings_repository.dart';
@@ -29,26 +30,26 @@ final appDatabaseProvider = FutureProvider<AppDatabase>((ref) async {
   return db;
 });
 
-final entryRepositoryProvider = FutureProvider<EntryRepository>(
+final entryRepositoryProvider = FutureProvider<EntryStore>(
   (ref) async => EntryRepository(await ref.watch(appDatabaseProvider.future)),
 );
 
-final notebookRepositoryProvider = FutureProvider<NotebookRepository>(
+final notebookRepositoryProvider = FutureProvider<NotebookStore>(
   (ref) async => NotebookRepository(await ref.watch(appDatabaseProvider.future)),
 );
 
-final moodRepositoryProvider = FutureProvider<MoodRepository>(
+final moodRepositoryProvider = FutureProvider<MoodStore>(
   (ref) async => MoodRepository(await ref.watch(appDatabaseProvider.future)),
 );
 
-final tagRepositoryProvider = FutureProvider<TagRepository>(
+final tagRepositoryProvider = FutureProvider<TagStore>(
   (ref) async => TagRepository(await ref.watch(appDatabaseProvider.future)),
 );
 
-final templateRepositoryProvider = FutureProvider<TemplateRepository>(
+final templateRepositoryProvider = FutureProvider<TemplateStore>(
   (ref) async => TemplateRepository(await ref.watch(appDatabaseProvider.future)),
 );
 
-final settingsRepositoryProvider = FutureProvider<SettingsRepository>(
+final settingsRepositoryProvider = FutureProvider<SettingsStore>(
   (ref) async => SettingsRepository(await ref.watch(appDatabaseProvider.future)),
 );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/db/database_providers.dart';
+import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/templates/presentation/template_preview.dart';
 
@@ -89,7 +90,7 @@ class _TemplateBuilderState extends ConsumerState<TemplateBuilderScreen> {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.bgSurface,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(VintageRadii.card),
                       border: Border.all(color: colors.borderHairline),
                     ),
                     child: QuillEditor.basic(
