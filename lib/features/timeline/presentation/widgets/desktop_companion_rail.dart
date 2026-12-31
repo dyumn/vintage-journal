@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/navigation/app_routes.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
+import 'package:vintage_journal/core/theme/shad_theme.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/core/theme/vintage_label.dart';
 import 'package:vintage_journal/features/timeline/application/timeline_providers.dart';
@@ -59,16 +61,15 @@ class _MemoryCard extends StatelessWidget {
     final colors = VintageColors.of(context);
     final theme = Theme.of(context);
     final entry = latest;
-    return Container(
+    return ShadCard(
       key: const ValueKey('desktop-memory-card'),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(VintageRadii.card),
-        border: Border.all(color: colors.borderHairline),
-      ),
+      backgroundColor: colors.bgSurface,
+      radius: BorderRadius.circular(VintageRadii.card),
+      border: vintageCardBorder(colors),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             height: 168,
@@ -131,15 +132,14 @@ class _QuoteCard extends StatelessWidget {
       height: 1.45,
     );
     final memory = onThisDay.isEmpty ? null : onThisDay.first;
-    return Container(
+    return ShadCard(
       key: const ValueKey('desktop-quote-card'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(VintageRadii.card),
-        border: Border.all(color: colors.borderHairline),
-      ),
+      backgroundColor: colors.bgSurface,
+      radius: BorderRadius.circular(VintageRadii.card),
+      border: vintageCardBorder(colors),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.format_quote, color: colors.accentPrimary, size: 22),
           const SizedBox(height: 8),
@@ -185,18 +185,22 @@ class _BackfillCard extends StatelessWidget {
     final colors = VintageColors.of(context);
     final theme = Theme.of(context);
     final shown = days.take(4).toList();
-    return Container(
+    return ShadCard(
       key: const ValueKey('desktop-backfill-card'),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(VintageRadii.card),
-        border: Border.all(color: colors.borderHairline),
-      ),
+      backgroundColor: colors.bgSurface,
+      radius: BorderRadius.circular(VintageRadii.card),
+      border: vintageCardBorder(colors),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text('A few days to return to', style: theme.textTheme.titleSmall),
+          Text(
+            'A few days to return to',
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: colors.inkPrimary,
+            ),
+          ),
           const SizedBox(height: 10),
           if (shown.isEmpty)
             Text(
@@ -209,21 +213,20 @@ class _BackfillCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final day in shown)
-                  Material(
-                    color: colors.bgElevated,
+                  ShadBadge.outline(
+                    key: ValueKey('desktop-backfill-${day.toIso8601String()}'),
                     shape: const StadiumBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      key: ValueKey('desktop-backfill-${day.toIso8601String()}'),
-                      onTap: () => context.push(AppRoutes.entryNewFor(day)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                        child: Text(
-                          monthDayShort(day),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colors.inkPrimary,
-                          ),
-                        ),
+                    backgroundColor: colors.bgElevated,
+                    foregroundColor: colors.inkPrimary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    onPressed: () => context.push(AppRoutes.entryNewFor(day)),
+                    child: Text(
+                      monthDayShort(day),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.inkPrimary,
                       ),
                     ),
                   ),

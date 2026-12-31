@@ -36,7 +36,13 @@ class EditorToolbar extends StatelessWidget {
             child: IconButton(
               key: ValueKey('tool-${t.tool.name}'),
               tooltip: t.label,
-              iconSize: 24,
+              iconSize: 22,
+              color: colors.inkSecondary,
+              style: IconButton.styleFrom(
+                foregroundColor: colors.inkSecondary,
+                disabledForegroundColor:
+                    colors.inkSecondary.withValues(alpha: 0.4),
+              ),
               icon: Icon(t.icon),
               onPressed: busy ? null : () => onTool(t.tool),
             ),
@@ -45,22 +51,26 @@ class EditorToolbar extends StatelessWidget {
     );
     if (desktop) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+        padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: DesktopPane.editorFolioMax),
             child: Container(
               key: const ValueKey('editor-toolbar'),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: colors.bgSurface,
                 borderRadius: BorderRadius.circular(VintageRadii.pill),
                 border: Border.all(color: colors.borderHairline),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
+                    color: Colors.black.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark
+                          ? 0.36
+                          : 0.09,
+                    ),
+                    blurRadius: 18,
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),

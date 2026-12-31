@@ -77,6 +77,10 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
                   decoration: const InputDecoration(
                     hintText: 'New tag',
                     isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                   ),
                   onSubmitted: (_) => _create(),
                 ),
@@ -84,6 +88,7 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
               IconButton(
                 key: const ValueKey('new-tag-add'),
                 tooltip: 'Create tag',
+                color: colors.accentPrimary,
                 icon: const Icon(Icons.add),
                 onPressed: _create,
               ),
@@ -105,6 +110,10 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
                         for (final t in tags)
                           CheckboxListTile(
                             key: ValueKey('tag-${t.id}'),
+                            dense: true,
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 12),
+                            activeColor: colors.accentPrimary,
                             value: _selected.contains(t.id),
                             title: Text(t.name),
                             onChanged: (v) => setState(
@@ -128,8 +137,9 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
             },
           ),
         ),
+        const Divider(height: 1, thickness: 1),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
           child: Row(
             children: [
               Text('Selected ${_selected.length}',
@@ -139,10 +149,17 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Cancel'),
               ),
+              const SizedBox(width: 6),
               FilledButton(
                 key: const ValueKey('tags-done'),
                 style: FilledButton.styleFrom(
                   backgroundColor: colors.accentPrimary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 9,
+                  ),
+                  shape: const StadiumBorder(),
                 ),
                 onPressed: () => Navigator.pop(context, {..._selected}),
                 child: const Text('Done'),

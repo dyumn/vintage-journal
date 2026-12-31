@@ -89,15 +89,15 @@ class DesktopDateHero extends StatelessWidget {
               '${today.day}',
               key: const ValueKey('desktop-hero-day'),
               style: theme.textTheme.displayLarge?.copyWith(
-                fontSize: 82,
-                height: 0.92,
+                fontSize: 92,
+                height: 0.88,
                 color: colors.inkPrimary,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 18),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -105,14 +105,16 @@ class DesktopDateHero extends StatelessWidget {
                       weekdayLongName(today),
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: colors.inkPrimary,
+                        fontSize: 22,
+                        letterSpacing: 0.3,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       '${monthLongName(today)} ${today.year}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colors.inkSecondary,
-                        letterSpacing: 0.4,
+                        letterSpacing: 0.9,
                       ),
                     ),
                   ],
@@ -129,15 +131,19 @@ class DesktopDateHero extends StatelessWidget {
             fontStyle: FontStyle.italic,
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         FilledButton(
           key: const ValueKey('desktop-write-cta'),
           onPressed: onWrite,
           style: FilledButton.styleFrom(
             backgroundColor: colors.accentPrimary,
             foregroundColor: theme.colorScheme.onPrimary,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
             shape: const StadiumBorder(),
+            textStyle: theme.textTheme.labelLarge?.copyWith(
+              letterSpacing: 0.4,
+            ),
           ),
           child: const Text("+ Write today's entry"),
         ),

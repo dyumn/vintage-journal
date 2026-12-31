@@ -72,20 +72,23 @@ class EditorTopBar extends StatelessWidget {
           ),
         ],
         Padding(
-          padding: const EdgeInsets.only(right: 12),
+          padding: const EdgeInsets.only(right: 14),
           child: FilledButton(
             key: const ValueKey('editor-save'),
             style: FilledButton.styleFrom(
               backgroundColor: colors.accentPrimary,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              foregroundColor: theme.colorScheme.onPrimary,
+              disabledBackgroundColor:
+                  colors.accentPrimary.withValues(alpha: 0.45),
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
               shape: const StadiumBorder(),
+              textStyle: theme.textTheme.labelLarge?.copyWith(
+                letterSpacing: 0.5,
+              ),
             ),
             onPressed: busy || !canSave ? null : onSave,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(busy ? 'Saving…' : 'Save'),
-            ),
+            child: Text(busy ? 'Saving…' : 'Save'),
           ),
         ),
       ],

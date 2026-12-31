@@ -1,6 +1,6 @@
 # PROGRESS — Vintage Journal (Flutter, Windows + Android)
 
-Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3.5 complete** (2026-12-30) · Next: **Phase 4** (`phase-4-calendar-shelf`)
+Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3.6 complete** (2026-12-31) · Next: **Phase 4** (`phase-4-calendar-shelf`)
 SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `com.vintagejournal` (placeholder — change before release)
 
 ## Status by phase
@@ -11,6 +11,7 @@ SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `co
 | 2 Adaptive shell & timeline feed | done | **shell, timeline (Classic/Axis), search overlay, card actions and desktop shortcuts pass** — 53/53 tests, analyze clean |
 | 3 Rich editor, media & templates | done | **editor create/edit, metadata pickers, template handoff and Inspiration multi-select pass** — 58/58 tests, analyze clean |
 | 3.5 Desktop UX, web preview & vintage polish | done | **3-pane Home, folio editor, compact pickers and mobile bottom bar pass** — 61/61 tests, analyze clean |
+| 3.6 shadcn_ui integration & vintage polish | done | **vintage ShadTheme in Light/Dark, desktop editor pickers and Home/Profile polish pass** — 67/67 tests, analyze clean |
 | 4 Calendar, Shelf & Book Spread | next | — |
 
 ## Phase 1 deliverables (`lib/core/db`, `lib/core/storage`; hand-written files < 300 lines, largest 187)
@@ -57,6 +58,13 @@ test/core/storage/ media_storage_test.dart
 - Tests added: `test/features/shell/desktop_ux_test.dart` (3-pane `1440x900` Home, `390x844` 5-slot bottom bar, `1440x900` editor folio/toolbar/picker width).
 - Known limitation: web media capture/playback depends on browser plugins and may be unavailable in preview; text, metadata, tags, search, templates and save all work in memory.
 
+## Phase 3.6 deliverables (`lib/core/theme`, `lib/features/editor`, `lib/features/timeline`, `lib/features/settings`)
+- Added `shadcn_ui ^0.59.0` without downgrading pinned packages; Material and `flutter_quill` stay intact, with `MaterialApp.router`'s builder wrapping the app in `ShadTheme`.
+- `buildShadTheme()` maps the exact Parchment/Obsidian tokens into `ShadColorScheme` and `ShadTextTheme` (14 px radius; active serif display/body/label families from `themeSettingsProvider`), updating live for Light/Dark and all four font presets.
+- Desktop editor (`>= 720 px`): Mood, Weather, Tags, Notebook, Text Style and Paper Tint pickers (plus location, media, lists and alignment) open as compact 420 px `ShadDialog`s with hairline borders, soft shadow, outside-tap and Escape dismissal. Mobile keeps bottom sheets and the inline mood strip. Centered 780 px folio, metadata pills, floating 7-icon toolbar and Save pill refined.
+- Desktop Home (`>= 1100 px`): 3-pane spacing and oversized antique date hero refined; today's cards, pastel mood strip and companion rail adopt `ShadCard`/`ShadBadge` surfaces in both modes. Profile uses `ShadCard` sections and a segmented Classic/Axis control; footer now reads `Vintage Journal`. Mobile 5-slot bottom bar unchanged.
+- Tests added: `test/features/shell/shad_theme_test.dart` — Light/Dark token mapping, serif preset updates, and all six desktop editor pickers opening at `<= 420 px` and dismissing cleanly via Escape or outside tap.
+
 ## Phase 0 recap
 `lib/core/theme/` — design tokens (`vintage_colors.dart`), 7 book-cloth swatches (`book_cloth.dart`), 4 font presets (`font_preset.dart`), `buildAppTheme()` / `buildTextTheme()`, `VintageLabel`, `ReadingWidth` 680-720 px, `AppBreakpoint.expandedMin` = 720 px, Riverpod `themeSettingsProvider` / `appThemeDataProvider`. 5 bundled font families (IM Fell English + SC, Baskervville, Sorts Mill Goudy, Old Standard TT). Demo home: `lib/features/settings/presentation/theme_preview_screen.dart` (to be replaced by the shell in Phase 2).
 
@@ -64,11 +72,12 @@ test/core/storage/ media_storage_test.dart
 `schemaVersion = 1`. No `onUpgrade` step exists yet; add one in `app_database.dart` whenever a table changes.
 
 ## Verification
-- `flutter analyze`: No issues found. · `flutter test`: 58/58. · `flutter build web`: OK (web stubs compile).
+- `flutter analyze`: No issues found. · `flutter test`: 67/67. · `flutter build web`: OK (web stubs compile).
 - Native SQLite ran on the Windows host test runner (in-memory and file-based through the background isolate); FTS5 is enabled in the bundled library. Device builds remain unverified (no toolchains, by instruction).
 
 ## Dependencies
 Added in Phase 1: `path ^1.9.1`, `path_provider ^2.1.6` (resolve `<app_data>` on Windows / Android).
+Added in Phase 3.6: `shadcn_ui ^0.59.0` (selective components; no existing pins downgraded).
 Capped by the SDK (loosen after `flutter upgrade`): flutter_riverpod 3.0.0 · drift / drift_dev 2.34.4 / 2.34.0 · flutter_quill 9.2.3 · flutter_secure_storage ^10.3.4 · printing 5.14.0.
 
 ## Known issues / risks
@@ -78,7 +87,7 @@ Capped by the SDK (loosen after `flutter upgrade`): flutter_riverpod 3.0.0 · dr
 4. Plugin minimum-SDK requirements are unverified (no Android SDK on this machine).
 5. Native targets have never been built here: Windows needs the "Desktop development with C++" workload, Android needs SDK + JDK.
 
-## Exact next step — Phase 4: Calendar, Shelf & Book Spread
+## Exact next step — Phase 4: Calendar, Shelf & Book Spread (branch `phase-4-calendar-shelf`)
 Goal (plan §5 / §3.2-2): Dual Calendar (Photo ↔ Mood mode toggle + Jump to Today), Multi-Year Day View (`2026` / `2025` / `2024` stack), **The Shelf** cloth notebook covers, 2-tab **New Notebook Builder** (Cover + Pages live preview), and Two-Page Book Reading Mode. Gate: calendar toggle, multi-year view, and custom notebook creation work smoothly.
 
 1. Inspect the Phase 4 stubs/screens under `lib/features/calendar`, `lib/features/shelf` (if present), `lib/core/navigation/app_router.dart`, and the `notebooks` / `entries` repositories.

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
+import 'package:vintage_journal/core/theme/shad_theme.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 
-/// Phase 3.5 editor paper: on desktop (`>= 720 px`) the canvas sits on a
-/// centered folio sheet (16 px radius, hairline border, soft shadow) with
-/// canvas margins around it. On mobile the paper fills the screen.
+/// Phase 3.6 editor paper: on desktop (`>= 720 px`) the canvas sits on a
+/// centered 780 px folio sheet (16 px radius, hairline border, soft shadow)
+/// with canvas margins around it. On mobile the paper fills the screen.
 class EditorFolio extends StatelessWidget {
   const EditorFolio({super.key, required this.child});
 
@@ -17,7 +18,7 @@ class EditorFolio extends StatelessWidget {
     final colors = VintageColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
       child: Container(
         key: const ValueKey('editor-folio'),
         clipBehavior: Clip.antiAlias,
@@ -25,13 +26,9 @@ class EditorFolio extends StatelessWidget {
           color: colors.bgSurface,
           borderRadius: BorderRadius.circular(VintageRadii.folio),
           border: Border.all(color: colors.borderHairline),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? 0.30 : 0.07),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          boxShadow: vintageSheetShadow(
+            dark ? Brightness.dark : Brightness.light,
+          ),
         ),
         child: child,
       ),

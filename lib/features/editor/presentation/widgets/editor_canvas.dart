@@ -8,6 +8,7 @@ import 'package:vintage_journal/features/editor/domain/editor_options.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/editor_date_header.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/media_widgets.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/metadata_strip.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/mood_picker.dart';
 
 /// The paper: date & mood header, metadata strip, optional title, rich text
 /// body and attached media. Centered in a ≤ 720 px reading column.
@@ -67,6 +68,15 @@ class EditorCanvas extends StatelessWidget {
       colors.bgSurface,
       brightness: theme.brightness,
     );
+    final desktop =
+        MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedMin;
+    MoodRow? selectedMood;
+    for (final mood in moods) {
+      if (mood.id == moodId) {
+        selectedMood = mood;
+        break;
+      }
+    }
     return ColoredBox(
       key: const ValueKey('editor-paper'),
       color: paper,
@@ -75,19 +85,37 @@ class EditorCanvas extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(_gutter, 12, _gutter, 0),
-            child: EditorDateHeader(date: date, onPickDate: onPickDate),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(_gutter, 10, _gutter, 0),
-            child: SizedBox(
-              height: 84,
-              child: MoodSelector(
-                moods: moods,
-                selectedId: moodId,
-                onSelect: onSelectMood,
-              ),
+            child: EditorDateHeader(
+              date: date,
+              onPickDate: onPickDate,
+              compactWeekday: desktop,
+              trailing: desktop
+                  ? MoodTriggerPill(
+                      mood: selectedMood,
+                      onTap: () async {
+                        final picked = await showMoodPicker(
+                          context,
+                          moods: moods,
+                          selectedId: moodId,
+                        );
+                        if (picked != null) onSelectMood(picked.moodId);
+                      },
+                    )
+                  : null,
             ),
           ),
+          if (!desktop)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(_gutter, 10, _gutter, 0),
+              child: SizedBox(
+                height: 84,
+                child: MoodSelector(
+                  moods: moods,
+                  selectedId: moodId,
+                  onSelect: onSelectMood,
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(_gutter, 12, _gutter, 0),
             child: MetadataStrip(
