@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
@@ -55,14 +56,17 @@ class DesktopEntryTile extends StatelessWidget {
                     ),
                     if (mood != null) ...[
                       const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Color.alphaBlend(
-                            (moodColor ?? colors.accentPrimary).withValues(alpha: 0.36),
-                            colors.bgSurface,
-                          ),
-                          borderRadius: BorderRadius.circular(VintageRadii.pill),
+                      ShadBadge.secondary(
+                        shape: const StadiumBorder(),
+                        backgroundColor: Color.alphaBlend(
+                          (moodColor ?? colors.accentPrimary)
+                              .withValues(alpha: 0.36),
+                          colors.bgSurface,
+                        ),
+                        foregroundColor: colors.inkPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
                         ),
                         child: Text(
                           mood!.label,

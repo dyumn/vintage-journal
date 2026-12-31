@@ -15,7 +15,7 @@ import 'package:vintage_journal/features/timeline/presentation/widgets/desktop_e
 import 'package:vintage_journal/features/timeline/presentation/widgets/desktop_folio_top.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/desktop_mood_strip.dart';
 
-/// Phase 3.5 desktop Diary home: centered folio sheet + companion rail.
+/// Phase 3.6 desktop Diary home: centered folio sheet + companion rail.
 class DesktopHome extends StatelessWidget {
   const DesktopHome({super.key});
 
@@ -79,7 +79,7 @@ class _CenterFolio extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: DesktopPane.folioMax),
           child: Container(
             key: const ValueKey('desktop-folio'),
-            padding: const EdgeInsets.fromLTRB(28, 20, 28, 28),
+            padding: const EdgeInsets.fromLTRB(32, 22, 32, 30),
             decoration: BoxDecoration(
               color: colors.bgSurface,
               borderRadius: BorderRadius.circular(VintageRadii.folio),
@@ -103,12 +103,12 @@ class _CenterFolio extends ConsumerWidget {
                 ),
                 const SizedBox(height: 14),
                 Divider(color: colors.borderHairline, height: 1),
-                const SizedBox(height: 18),
+                const SizedBox(height: 20),
                 DesktopDateHero(
                   today: today,
                   onWrite: () => context.push(AppRoutes.entryNew),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 30),
                 const DesktopSectionLabel("Today's entries"),
                 if (todayEntries.isEmpty)
                   DesktopEmptyToday(

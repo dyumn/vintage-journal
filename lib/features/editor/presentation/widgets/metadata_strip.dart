@@ -77,9 +77,11 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
+    final theme = Theme.of(context);
     return Material(
       color: colors.bgElevated,
-      shape: const StadiumBorder(),
+      shape: StadiumBorder(side: BorderSide(color: colors.borderHairline)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
@@ -88,9 +90,14 @@ class _Pill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: colors.inkSecondary),
+              Icon(icon, size: 16, color: colors.accentPrimary),
               const SizedBox(width: 6),
-              Text(text, style: Theme.of(context).textTheme.labelMedium),
+              Text(
+                text,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.inkPrimary,
+                ),
+              ),
             ],
           ),
         ),

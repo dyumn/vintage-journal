@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
+import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/domain/editor_options.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/picker_layout.dart';
 
@@ -13,11 +14,11 @@ Future<Weather?> showWeatherSheet(BuildContext context, String? selected) {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final w in Weather.all)
-          ListTile(
+          _PickerTile(
             key: ValueKey('weather-${w.code}'),
-            leading: Icon(w.icon),
-            title: Text(w.label),
-            trailing: w.code == selected ? const Icon(Icons.check) : null,
+            icon: w.icon,
+            label: w.label,
+            selected: w.code == selected,
             onTap: () => Navigator.pop(context, w),
           ),
       ],
@@ -37,17 +38,17 @@ Future<Notebook?> showNotebookSheet(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final n in notebooks)
-          ListTile(
+          _PickerTile(
             key: ValueKey('notebook-${n.id}'),
-            leading: const Icon(Icons.menu_book_outlined),
-            title: Text(n.name),
-            trailing: n.id == selectedId ? const Icon(Icons.check) : null,
+            icon: Icons.menu_book_outlined,
+            label: n.name,
+            selected: n.id == selectedId,
             onTap: () => Navigator.pop(context, n),
           ),
-        ListTile(
+        _PickerTile(
           key: const ValueKey('notebook-none'),
-          leading: const Icon(Icons.clear),
-          title: const Text('No notebook'),
+          icon: Icons.clear,
+          label: 'No notebook',
           onTap: () => Navigator.pop(context),
         ),
       ],
@@ -57,24 +58,24 @@ Future<Notebook?> showNotebookSheet(
 
 /// Text dialog for the free-form location field. Returns null when cleared.
 Future<String?> showLocationDialog(BuildContext context, String? current) async {
-  final result = await showDialog<String>(
-    context: context,
-    builder: (_) => _LocationDialog(current: current),
+  final result = await showCompactPicker<String>(
+    context,
+    builder: (_) => _LocationPicker(current: current),
   );
   final trimmed = result?.trim();
   return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
 }
 
-class _LocationDialog extends StatefulWidget {
-  const _LocationDialog({required this.current});
+class _LocationPicker extends StatefulWidget {
+  const _LocationPicker({required this.current});
 
   final String? current;
 
   @override
-  State<_LocationDialog> createState() => _LocationDialogState();
+  State<_LocationPicker> createState() => _LocationPickerState();
 }
 
-class _LocationDialogState extends State<_LocationDialog> {
+class _LocationPickerState extends State<_LocationPicker> {
   late final TextEditingController _controller =
       TextEditingController(text: widget.current ?? '');
 
@@ -86,28 +87,56 @@ class _LocationDialogState extends State<_LocationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Add location'),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: TextField(
-          key: const ValueKey('location-input'),
-          controller: _controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'City, place…'),
-          onSubmitted: (value) => Navigator.pop(context, value),
-        ),
+    final colors = VintageColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PickerTitle('Add location'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: TextField(
+              key: const ValueKey('location-input'),
+              controller: _controller,
+              autofocus: true,
+              decoration: const InputDecoration(
+                hintText: 'City, place…',
+                isDense: true,
+              ),
+              onSubmitted: (value) => Navigator.pop(context, value),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  key: const ValueKey('location-done'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.accentPrimary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 10,
+                    ),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: () => Navigator.pop(context, _controller.text),
+                  child: const Text('Done'),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text),
-          child: const Text('Done'),
-        ),
-      ],
     );
   }
 }
@@ -121,11 +150,46 @@ Future<T?> _sheet<T>(
     context,
     builder: (context) => Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PickerTitle(title),
         Flexible(child: SingleChildScrollView(child: child)),
+        const SizedBox(height: 8),
       ],
     ),
   );
+}
+
+class _PickerTile extends StatelessWidget {
+  const _PickerTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = VintageColors.of(context);
+    final theme = Theme.of(context);
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      leading: Icon(icon, size: 20, color: colors.inkSecondary),
+      title: Text(
+        label,
+        style: theme.textTheme.bodyMedium?.copyWith(color: colors.inkPrimary),
+      ),
+      trailing: selected
+          ? Icon(Icons.check, size: 18, color: colors.accentPrimary)
+          : null,
+      onTap: onTap,
+    );
+  }
 }

@@ -50,6 +50,7 @@ dependencies:
   googleapis: ^19.0.0
   path: ^1.9.1
   path_provider: ^2.1.6
+  shadcn_ui: ^0.59.0
 
 dev_dependencies:
   flutter_test:

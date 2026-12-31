@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
+import 'package:vintage_journal/core/theme/shad_theme.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/mood_badge.dart';
 
@@ -20,16 +22,15 @@ class DesktopMoodStrip extends StatelessWidget {
     final colors = VintageColors.of(context);
     final theme = Theme.of(context);
     if (moods.isEmpty) return const SizedBox.shrink();
-    return Container(
+    return ShadCard(
       key: const ValueKey('desktop-mood-strip'),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: BoxDecoration(
-        color: colors.bgElevated,
-        borderRadius: BorderRadius.circular(VintageRadii.card),
-        border: Border.all(color: colors.borderHairline),
-      ),
+      backgroundColor: colors.bgElevated,
+      radius: BorderRadius.circular(VintageRadii.card),
+      border: vintageCardBorder(colors),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             'How are you feeling?',
