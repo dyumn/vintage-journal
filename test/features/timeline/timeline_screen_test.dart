@@ -21,56 +21,62 @@ void main() {
     expect(greetingFor(DateTime(2026, 12, 28, 21)).text, 'Good evening');
   });
 
-  testWidgets('feed shows month dividers, cards and mood badges',
-      (tester) async {
+  testWidgets('feed shows month dividers, cards and mood badges', (
+    tester,
+  ) async {
     final db = await createJournalDb();
     final entries = EntryRepository(db);
-    await entries.insert(testEntry(
-      title: 'A page, a pause',
-      body: 'Window light.',
-      date: DateTime(2026, 12, 27),
-      moodId: 1,
-    ));
-    await entries.insert(testEntry(
-      title: 'A long walk',
-      date: DateTime(2026, 11, 20),
-    ));
+    await entries.insert(
+      testEntry(
+        title: 'A page, a pause',
+        body: 'Window light.',
+        date: DateTime(2026, 12, 27),
+        moodId: 1,
+      ),
+    );
+    await entries.insert(
+      testEntry(title: 'A long walk', date: DateTime(2026, 11, 20)),
+    );
     await pumpJournalApp(tester, database: db, surface: tallSurface);
 
     expect(find.text('DEC 2026'), findsOneWidget);
     expect(find.text('NOV 2026'), findsOneWidget);
     expect(find.byType(EntryCard), findsNWidgets(2));
     expect(find.text('A page, a pause'), findsOneWidget);
-    expect(find.text('Joy'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(EntryCard), matching: find.text('Joy')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('backfill strip lists blank days and collapses', (tester) async {
     final db = await createJournalDb();
-    await EntryRepository(db)
-        .insert(testEntry(title: 'today', date: DateTime.now()));
+    await EntryRepository(
+      db,
+    ).insert(testEntry(title: 'today', date: DateTime.now()));
     await pumpJournalApp(tester, database: db, surface: tallSurface);
 
-    // Nothing written in the 7 days before today.
-    expect(find.byType(ActionChip), findsNWidgets(7));
+    // Nothing written in the 7 days before today. The horizontal strip keeps
+    // off-screen chips alive for smooth scrolling.
+    expect(find.byType(ActionChip, skipOffstage: false), findsNWidgets(7));
     expect(find.text('Blank days are welcome here.'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.expand_less));
     await pumpFor(tester);
-    expect(find.byType(ActionChip), findsNothing);
+    expect(find.byType(ActionChip, skipOffstage: false), findsNothing);
     expect(find.text('Blank days are welcome here.'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.expand_more));
     await pumpFor(tester);
-    expect(find.byType(ActionChip), findsNWidgets(7));
+    expect(find.byType(ActionChip, skipOffstage: false), findsNWidgets(7));
   });
 
   testWidgets('favorite toggle and quick comment persist', (tester) async {
     final db = await createJournalDb();
     final entries = EntryRepository(db);
-    final id = await entries.insert(testEntry(
-      title: 'A page, a pause',
-      date: DateTime(2026, 12, 27),
-    ));
+    final id = await entries.insert(
+      testEntry(title: 'A page, a pause', date: DateTime(2026, 12, 27)),
+    );
     await pumpJournalApp(tester, database: db, surface: tallSurface);
 
     await tester.ensureVisible(find.byTooltip('Favorite'));
@@ -91,17 +97,19 @@ void main() {
     expect(comments.single.body, 'Still true.');
   });
 
-  testWidgets('overflow menu: move notebook and move to Recycle Bin',
-      (tester) async {
+  testWidgets('overflow menu: move notebook and move to Recycle Bin', (
+    tester,
+  ) async {
     final db = await createJournalDb();
     final entries = EntryRepository(db);
-    final id = await entries.insert(testEntry(
-      title: 'A page, a pause',
-      date: DateTime(2026, 12, 27),
-    ));
-    await db.into(db.notebooks).insert(
-      NotebooksCompanion.insert(name: 'Trips', sortOrder: const Value(2)),
+    final id = await entries.insert(
+      testEntry(title: 'A page, a pause', date: DateTime(2026, 12, 27)),
     );
+    await db
+        .into(db.notebooks)
+        .insert(
+          NotebooksCompanion.insert(name: 'Trips', sortOrder: const Value(2)),
+        );
     await pumpJournalApp(tester, database: db, surface: tallSurface);
 
     await tester.ensureVisible(find.byTooltip('More actions'));
@@ -123,12 +131,13 @@ void main() {
     expect((await entries.getById(id))!.deletedAt, isNotNull);
   });
 
-  testWidgets('Classic vs Axis switch renders different layouts',
-      (tester) async {
+  testWidgets('Classic vs Axis switch renders different layouts', (
+    tester,
+  ) async {
     final db = await createJournalDb();
-    await EntryRepository(db).insert(
-      testEntry(title: 'A page, a pause', date: DateTime(2026, 12, 27)),
-    );
+    await EntryRepository(
+      db,
+    ).insert(testEntry(title: 'A page, a pause', date: DateTime(2026, 12, 27)));
     await pumpJournalApp(tester, database: db, surface: tallSurface);
 
     expect(find.byType(EntryCard), findsOneWidget);

@@ -8,21 +8,27 @@ import 'mood_badge.dart';
 
 /// Mood badge, title, body preview and the latest comment preview.
 class EntryCardContent extends ConsumerWidget {
-  const EntryCardContent({super.key, required this.entry});
+  const EntryCardContent({
+    super.key,
+    required this.entry,
+    this.showMood = true,
+  });
 
   final Entry entry;
+  final bool showMood;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = VintageColors.of(context);
-    final mood = moodFor(ref, entry);
+    final mood = showMood ? moodFor(ref, entry) : null;
     final comments =
         ref.watch(entryCommentsProvider(entry.id)).asData?.value ??
-            const <EntryComment>[];
+        const <EntryComment>[];
     final latest = comments.isEmpty ? null : comments.last.body;
     final previewStyle = theme.textTheme.bodyMedium?.copyWith(
       color: colors.inkSecondary,
+      height: 1.5,
     );
 
     return Column(
@@ -34,14 +40,14 @@ class EntryCardContent extends ConsumerWidget {
             padding: EdgeInsets.only(top: mood == null ? 0 : 10),
             child: Text(
               entry.title,
-              style: theme.textTheme.titleMedium,
+              style: theme.textTheme.titleMedium?.copyWith(height: 1.3),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
         if (entry.bodyPlain.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: EdgeInsets.only(top: entry.title.isEmpty ? 0 : 6),
             child: Text(
               entry.bodyPlain,
               style: previewStyle,
@@ -51,7 +57,7 @@ class EntryCardContent extends ConsumerWidget {
           ),
         if (latest != null)
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

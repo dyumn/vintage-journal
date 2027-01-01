@@ -6,6 +6,7 @@ import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/features/timeline/application/timeline_providers.dart';
 import 'package:vintage_journal/features/timeline/presentation/desktop_home.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/backfill_strip.dart';
+import 'package:vintage_journal/features/timeline/presentation/widgets/mobile_mood_checkin.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/month_header.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/timeline_entry_tile.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/timeline_header.dart';
@@ -34,6 +35,7 @@ class TimelineScreen extends StatelessWidget {
                     onTemplates: () => context.push(AppRoutes.templates),
                   ),
                 ),
+                const SliverToBoxAdapter(child: MobileMoodCheckin()),
                 const SliverToBoxAdapter(child: BackfillStrip()),
                 ...groups.when(
                   data: (groups) => groups.isEmpty
@@ -45,12 +47,15 @@ class TimelineScreen extends StatelessWidget {
                         ]
                       : [
                           for (final group in groups) ...[
-                            SliverToBoxAdapter(child: MonthHeader(month: group.month)),
+                            SliverToBoxAdapter(
+                              child: MonthHeader(month: group.month),
+                            ),
                             SliverList.builder(
                               itemCount: group.entries.length,
-                              itemBuilder: (context, index) => TimelineEntryTile(
-                                entry: group.entries[index],
-                              ),
+                              itemBuilder: (context, index) =>
+                                  TimelineEntryTile(
+                                    entry: group.entries[index],
+                                  ),
                             ),
                           ],
                         ],

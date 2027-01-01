@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:vintage_journal/core/theme/font_preset.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
@@ -15,8 +16,7 @@ Future<T?> showCompactPicker<T>(
 }) {
   final colors = VintageColors.of(context);
   final brightness = Theme.of(context).brightness;
-  final desktop =
-      MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedMin;
+  final desktop = MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedMin;
   if (!desktop) {
     return showModalBottomSheet<T>(
       context: context,
@@ -40,7 +40,10 @@ Future<T?> showCompactPicker<T>(
     return showShadDialog<T>(
       context: context,
       barrierColor: barrierColor,
-      builder: (_) => dialog,
+      builder: (dialogContext) => _PickerEscapeScope(
+        onEscape: () => Navigator.of(dialogContext).maybePop(),
+        child: dialog,
+      ),
     );
   }
   // Direct widget tests can mount a picker under a plain MaterialApp. Supply
@@ -51,22 +54,66 @@ Future<T?> showCompactPicker<T>(
     barrierColor: barrierColor,
     builder: (dialogContext) {
       final theme = Theme.of(dialogContext);
-      final preset = theme.extension<VintageTypography>()?.preset ??
+      final preset =
+          theme.extension<VintageTypography>()?.preset ??
           FontPreset.defaultPreset;
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ShadTheme(
-            data: buildShadTheme(
-              brightness: theme.brightness,
-              fontPreset: preset,
+      return _PickerEscapeScope(
+        onEscape: () => Navigator.of(dialogContext).maybePop(),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ShadTheme(
+              data: buildShadTheme(
+                brightness: theme.brightness,
+                fontPreset: preset,
+              ),
+              child: dialog,
             ),
-            child: dialog,
           ),
         ),
       );
     },
   );
+}
+
+/// Pulls keyboard focus into the picker route and guarantees Escape dismisses
+/// it even when the editor behind the dialog holds title focus.
+class _PickerEscapeScope extends StatefulWidget {
+  const _PickerEscapeScope({required this.onEscape, required this.child});
+
+  final VoidCallback onEscape;
+  final Widget child;
+
+  @override
+  State<_PickerEscapeScope> createState() => _PickerEscapeScopeState();
+}
+
+class _PickerEscapeScopeState extends State<_PickerEscapeScope> {
+  final _focusNode = FocusNode(debugLabel: 'compact-picker');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): widget.onEscape,
+      },
+      child: Focus(focusNode: _focusNode, child: widget.child),
+    );
+  }
 }
 
 class _PickerDialog extends StatelessWidget {
@@ -82,20 +129,91 @@ class _PickerDialog extends StatelessWidget {
       maxWidth: DesktopPane.pickerMax,
       maxHeight: 560,
     );
-    return ShadDialog(
-      radius: BorderRadius.circular(VintageRadii.folio),
-      backgroundColor: colors.bgSurface,
-      border: Border.all(color: colors.borderHairline),
-      shadows: vintageSheetShadow(brightness),
-      padding: EdgeInsets.zero,
-      closeIcon: Icon(Icons.close, size: 18, color: colors.inkSecondary),
-      constraints: constraints,
-      child: Material(
-        type: MaterialType.transparency,
-        child: ConstrainedBox(
-          key: const ValueKey('compact-picker'),
-          constraints: constraints,
-          child: builder(context),
+    return _PickerMotion(
+      child: ShadDialog(
+        radius: BorderRadius.circular(VintageRadii.folio),
+        backgroundColor: colors.bgSurface,
+        border: Border.all(color: colors.borderHairline),
+        shadows: vintageSheetShadow(brightness),
+        padding: EdgeInsets.zero,
+        closeIcon: Icon(Icons.close, size: 18, color: colors.inkSecondary),
+        constraints: constraints,
+        child: Material(
+          type: MaterialType.transparency,
+          child: ConstrainedBox(
+            key: const ValueKey('compact-picker'),
+            constraints: constraints,
+            child: builder(context),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Date picker wrapped in the same quiet 180ms entrance as compact pickers.
+Future<DateTime?> showFramedDatePicker(
+  BuildContext context, {
+  required DateTime initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+}) {
+  final brightness = Theme.of(context).brightness;
+  final barrierColor = Colors.black.withValues(
+    alpha: brightness == Brightness.dark ? 0.56 : 0.26,
+  );
+  final barrierLabel = MaterialLocalizations.of(
+    context,
+  ).modalBarrierDismissLabel;
+  return showGeneralDialog<DateTime>(
+    context: context,
+    barrierDismissible: true,
+    barrierColor: barrierColor,
+    barrierLabel: barrierLabel,
+    transitionDuration: const Duration(milliseconds: 180),
+    pageBuilder: (context, animation, secondaryAnimation) => DatePickerDialog(
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    ),
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+          child: AnimatedBuilder(
+            animation: curved,
+            child: child,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, 6 * (1 - curved.value)),
+              child: child,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// 180ms quiet dialog entrance: fade + scale 0.96->1.0 + 6px rise.
+class _PickerMotion extends StatelessWidget {
+  const _PickerMotion({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 6 * (1 - t)),
+          child: Transform.scale(scale: 0.96 + 0.04 * t, child: child),
         ),
       ),
     );

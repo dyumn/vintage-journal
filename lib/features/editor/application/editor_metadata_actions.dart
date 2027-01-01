@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/db/database_providers.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/metadata_sheets.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/picker_layout.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/tags_sheet.dart';
 
 /// Metadata strip pickers. Each returns the chosen value (null = cancelled),
 /// so the editor state stays in one place.
 
 Future<DateTime?> pickEntryDate(BuildContext context, DateTime current) {
-  return showDatePicker(
-    context: context,
+  return showFramedDatePicker(
+    context,
     initialDate: current,
     firstDate: DateTime(1900),
     lastDate: DateTime(2200),
@@ -44,8 +45,14 @@ Future<({Notebook? notebook, bool none})?> pickNotebook(
   final repo = await ref.read(notebookRepositoryProvider.future);
   final all = await repo.watchAll().first;
   if (!context.mounted) return null;
-  final chosen = await showNotebookSheet(context, notebooks: all, selectedId: currentId);
-  if (chosen == null) return context.mounted ? (notebook: null, none: true) : null;
+  final chosen = await showNotebookSheet(
+    context,
+    notebooks: all,
+    selectedId: currentId,
+  );
+  if (chosen == null) {
+    return context.mounted ? (notebook: null, none: true) : null;
+  }
   return (notebook: chosen, none: false);
 }
 

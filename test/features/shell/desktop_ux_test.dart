@@ -62,7 +62,7 @@ void main() {
     expect(today.year, greaterThan(2000));
 
     await tester.tap(find.byKey(const ValueKey('desktop-write-cta')));
-    await tester.pumpAndSettle();
+    await pumpFor(tester, 300);
     expect(find.byKey(const ValueKey('entry-editor')), findsOneWidget);
 
     final folio = find.byKey(const ValueKey('editor-folio'));
@@ -81,7 +81,7 @@ void main() {
 
     // Desktop formatting picker opens as a compact dialog, not full-width.
     await tester.tap(find.byKey(const ValueKey('tool-paper')));
-    await tester.pumpAndSettle();
+    await pumpFor(tester, 250);
     final paper = find.byKey(const ValueKey('paper-parchment'));
     expect(paper, findsOneWidget);
     expect(
@@ -89,7 +89,7 @@ void main() {
       lessThanOrEqualTo(420),
     );
     await tester.tap(paper);
-    await tester.pumpAndSettle();
+    await pumpFor(tester, 250);
 
     debugPrint('editor desktop verified ${monthLongName(today)}');
     await drainJournal(tester, db);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vintage_journal/core/theme/ui_text.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/domain/editor_options.dart';
 
@@ -6,6 +7,7 @@ import 'package:vintage_journal/features/editor/domain/editor_options.dart';
 class MetadataStrip extends StatelessWidget {
   const MetadataStrip({
     super.key,
+    this.moodControl,
     required this.weatherCode,
     required this.tagNames,
     required this.notebookName,
@@ -16,6 +18,7 @@ class MetadataStrip extends StatelessWidget {
     required this.onLocation,
   });
 
+  final Widget? moodControl;
   final String? weatherCode;
   final List<String> tagNames;
   final String? notebookName;
@@ -32,7 +35,9 @@ class MetadataStrip extends StatelessWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        ?moodControl,
         _Pill(
           key: const ValueKey('pill-weather'),
           icon: weather?.icon ?? Icons.wb_cloudy_outlined,
@@ -77,7 +82,6 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
-    final theme = Theme.of(context);
     return Material(
       color: colors.bgElevated,
       shape: StadiumBorder(side: BorderSide(color: colors.borderHairline)),
@@ -94,7 +98,10 @@ class _Pill extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 text,
-                style: theme.textTheme.labelMedium?.copyWith(
+                style: uiLabelStyle(
+                  context,
+                  size: 13,
+                  weight: FontWeight.w500,
                   color: colors.inkPrimary,
                 ),
               ),

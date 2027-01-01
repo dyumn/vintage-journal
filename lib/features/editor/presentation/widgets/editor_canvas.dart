@@ -6,9 +6,10 @@ import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/application/editor_media_actions.dart';
 import 'package:vintage_journal/features/editor/domain/editor_options.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/editor_date_header.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/editor_mood_control.dart';
+import 'package:vintage_journal/features/editor/presentation/widgets/editor_status_footer.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/media_widgets.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/metadata_strip.dart';
-import 'package:vintage_journal/features/editor/presentation/widgets/mood_picker.dart';
 
 /// The paper: date & mood header, metadata strip, optional title, rich text
 /// body and attached media. Centered in a ≤ 720 px reading column.
@@ -29,12 +30,16 @@ class EditorCanvas extends StatelessWidget {
     required this.onNotebook,
     required this.onLocation,
     required this.titleController,
+    required this.titleFocusNode,
     required this.quill,
     required this.focusNode,
     required this.scrollController,
     required this.paperKey,
     required this.media,
     required this.onRemoveMedia,
+    required this.zenMode,
+    required this.wordCount,
+    required this.saveStatus,
   });
 
   final DateTime date;
@@ -51,12 +56,16 @@ class EditorCanvas extends StatelessWidget {
   final VoidCallback onNotebook;
   final VoidCallback onLocation;
   final TextEditingController titleController;
+  final FocusNode titleFocusNode;
   final QuillController quill;
   final FocusNode focusNode;
   final ScrollController scrollController;
   final String paperKey;
   final List<MediaDraft> media;
   final ValueChanged<int> onRemoveMedia;
+  final bool zenMode;
+  final int wordCount;
+  final EditorSaveStatus saveStatus;
 
   static const double _gutter = 28;
 
@@ -64,19 +73,11 @@ class EditorCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
     final theme = Theme.of(context);
-    final paper = PaperTint.byKey(paperKey).paperColor(
-      colors.bgSurface,
-      brightness: theme.brightness,
-    );
+    final paper = PaperTint.byKey(
+      paperKey,
+    ).paperColor(colors.bgSurface, brightness: theme.brightness);
     final desktop =
         MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedMin;
-    MoodRow? selectedMood;
-    for (final mood in moods) {
-      if (mood.id == moodId) {
-        selectedMood = mood;
-        break;
-      }
-    }
     return ColoredBox(
       key: const ValueKey('editor-paper'),
       color: paper,
@@ -89,45 +90,37 @@ class EditorCanvas extends StatelessWidget {
               date: date,
               onPickDate: onPickDate,
               compactWeekday: desktop,
-              trailing: desktop
-                  ? MoodTriggerPill(
-                      mood: selectedMood,
-                      onTap: () async {
-                        final picked = await showMoodPicker(
-                          context,
-                          moods: moods,
-                          selectedId: moodId,
-                        );
-                        if (picked != null) onSelectMood(picked.moodId);
-                      },
-                    )
-                  : null,
             ),
           ),
-          if (!desktop)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(_gutter, 10, _gutter, 0),
-              child: SizedBox(
-                height: 84,
-                child: MoodSelector(
-                  moods: moods,
-                  selectedId: moodId,
-                  onSelect: onSelectMood,
-                ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(_gutter, 12, _gutter, 0),
-            child: MetadataStrip(
-              weatherCode: weatherCode,
-              tagNames: tagNames,
-              notebookName: notebookName,
-              location: location,
-              onWeather: onWeather,
-              onTags: onTags,
-              onNotebook: onNotebook,
-              onLocation: onLocation,
-            ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: zenMode
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(_gutter, 10, _gutter, 0),
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 160),
+                      opacity: zenMode ? 0 : 1,
+                      child: MetadataStrip(
+                        key: const ValueKey('editor-metadata'),
+                        moodControl: EditorMoodControl(
+                          moods: moods,
+                          selectedId: moodId,
+                          onSelect: onSelectMood,
+                        ),
+                        weatherCode: weatherCode,
+                        tagNames: tagNames,
+                        notebookName: notebookName,
+                        location: location,
+                        onWeather: onWeather,
+                        onTags: onTags,
+                        onNotebook: onNotebook,
+                        onLocation: onLocation,
+                      ),
+                    ),
+                  ),
           ),
           Expanded(
             child: Center(
@@ -141,11 +134,16 @@ class EditorCanvas extends StatelessWidget {
                       TextField(
                         key: const ValueKey('editor-title'),
                         controller: titleController,
+                        focusNode: titleFocusNode,
                         textCapitalization: TextCapitalization.sentences,
-                        style: theme.textTheme.headlineSmall?.copyWith(color: colors.inkPrimary),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: colors.inkPrimary,
+                        ),
                         decoration: const InputDecoration(
                           hintText: 'Title',
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
                           isDense: true,
                           contentPadding: EdgeInsets.zero,
                         ),
@@ -176,6 +174,7 @@ class EditorCanvas extends StatelessWidget {
               ),
             ),
           ),
+          EditorStatusFooter(wordCount: wordCount, status: saveStatus),
         ],
       ),
     );

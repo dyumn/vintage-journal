@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
+import 'package:vintage_journal/core/theme/mood_symbols.dart';
 import 'package:vintage_journal/core/theme/shad_theme.dart';
+import 'package:vintage_journal/core/theme/ui_text.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/mood_badge.dart';
 
@@ -54,47 +56,80 @@ class DesktopMoodStrip extends StatelessWidget {
   }
 }
 
-class _MoodPill extends StatelessWidget {
+class _MoodPill extends StatefulWidget {
   const _MoodPill({required this.mood, required this.onTap});
 
   final Mood mood;
   final VoidCallback onTap;
 
   @override
+  State<_MoodPill> createState() => _MoodPillState();
+}
+
+class _MoodPillState extends State<_MoodPill> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
-    final theme = Theme.of(context);
-    final tint = parseHexColor(mood.colorHex) ?? colors.accentPrimary;
-    return Material(
-      color: Color.alphaBlend(tint.withValues(alpha: 0.46), colors.bgSurface),
-      shape: StadiumBorder(side: BorderSide(color: tint.withValues(alpha: 0.55))),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: ValueKey('mood-pill-${mood.id}'),
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: tint,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.bgSurface, width: 1.5),
-                ),
+    final mood = widget.mood;
+    final tint = parseHexColor(mood.colorHex) ?? moodPastelTint(mood.label);
+    final fillAlpha = _hovered ? 0.62 : 0.46;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(
+            tint.withValues(alpha: fillAlpha),
+            _hovered
+                ? Color.alphaBlend(
+                    colors.accentPrimary.withValues(alpha: 0.06),
+                    colors.bgSurface,
+                  )
+                : colors.bgSurface,
+          ),
+          borderRadius: BorderRadius.circular(VintageRadii.pill),
+          border: Border.all(
+            color: _hovered
+                ? colors.accentPrimary.withValues(alpha: 0.7)
+                : tint.withValues(alpha: 0.55),
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          clipBehavior: Clip.antiAlias,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            key: ValueKey('mood-pill-${mood.id}'),
+            customBorder: const StadiumBorder(),
+            onTap: widget.onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    moodSymbolForLabel(mood.label),
+                    size: 15,
+                    color: colors.inkPrimary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    mood.label,
+                    style: uiLabelStyle(
+                      context,
+                      size: 13,
+                      weight: FontWeight.w600,
+                      color: colors.inkPrimary,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 7),
-              Text(
-                mood.label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colors.inkPrimary,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
