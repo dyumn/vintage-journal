@@ -1,6 +1,6 @@
 # PROGRESS — Vintage Journal (Flutter, Windows + Android)
 
-Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3.7 complete** (2027-01-01) · Next: **Phase 4** (`phase-4-calendar-shelf`)
+Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3.8 complete** (2027-01-01) · Next: **Phase 4** (`phase-4-calendar-shelf`)
 SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `com.vintagejournal` (placeholder — change before release)
 
 ## Status by phase
@@ -13,6 +13,7 @@ SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `co
 | 3.5 Desktop UX, web preview & vintage polish | done | **3-pane Home, folio editor, compact pickers and mobile bottom bar pass** — 61/61 tests, analyze clean |
 | 3.6 shadcn_ui integration & vintage polish | done | **vintage ShadTheme in Light/Dark, desktop editor pickers and Home/Profile polish pass** — 67/67 tests, analyze clean |
 | 3.7 Tactile polish: illustrations, textures, mood symbols & micro-motion | done | **UX audit polish, editor Zen/autosave/shortcuts, shared folios and textures pass** — 78/78 tests, analyze clean |
+| 3.8 Frosted glass surfaces | done | **VintageGlassSurface + FrostedFadeEdge pass in Light/Dark; wired into toolbar, top bar, pickers, mobile nav, spine and timeline** — 83/83 tests, analyze clean |
 | 4 Calendar, Shelf & Book Spread | next | — |
 
 ## Phase 1 deliverables (`lib/core/db`, `lib/core/storage`; hand-written files < 300 lines, largest 187)
@@ -80,6 +81,12 @@ test/core/storage/ media_storage_test.dart
   - Shortcuts: desktop `Ctrl+Shift+D` toggles Light/Dark alongside `Ctrl+N`, `Ctrl+S`, `Ctrl+K`, `Ctrl+1..4`; compact pickers pull focus and guarantee Escape dismissal even with editor autofocus.
   - Tests added: `test/features/shell/ux_audit_polish_test.dart` (Profile folio width, earlier entries + prompt shuffle, editor word count/single mood/Zen toggle, `Ctrl+Shift+D` theme toggle).
 
+## Phase 3.8 deliverables (`lib/core/theme`, `lib/features/editor`, `lib/features/shell`, `lib/features/timeline`)
+- Added `lib/core/theme/vintage_glass.dart`: `VintageGlassSurface` (BackdropFilter blur + warm sheen gradient + hairline edge + soft shadow, default tint `#FDFBF7` in Light Parchment and `#1E1E20` in Obsidian Dark, animatable tint/border) and `FrostedFadeEdge` (subtle `bgCanvas` fade strip for sticky header backing and toolbar footings).
+- Wired glass surfaces into: desktop/mobile `EditorToolbar` (frosted pill + fade edge), `EditorTopBar` (fade backing), `picker_layout.dart` (frosted bottom sheets, transparent `ShadDialog` shell with glass content, frosted `CalendarDatePicker` date dialog with Cancel/OK), `AdaptiveShell` + `AppBottomBar` (frosted mobile 5-slot bottom nav), `SpineNavItem` (frosted active/hover pills), and mobile `TimelineScreen` (fade behind header).
+- Tests added: `test/core/theme/vintage_glass_test.dart` — Light/Dark glass tint, blur, clip radius, custom tint/opacity/padding, and both fade directions.
+- Verification: `flutter analyze` clean; `flutter test --no-pub -r compact` 83/83 passing. All touched/new files stay under 300 lines.
+
 ## Phase 0 recap
 `lib/core/theme/` — design tokens (`vintage_colors.dart`), 7 book-cloth swatches (`book_cloth.dart`), 4 font presets (`font_preset.dart`), `buildAppTheme()` / `buildTextTheme()`, `VintageLabel`, `ReadingWidth` 680-720 px, `AppBreakpoint.expandedMin` = 720 px, Riverpod `themeSettingsProvider` / `appThemeDataProvider`. 5 bundled font families (IM Fell English + SC, Baskervville, Sorts Mill Goudy, Old Standard TT). Demo home: `lib/features/settings/presentation/theme_preview_screen.dart` (to be replaced by the shell in Phase 2).
 
@@ -87,7 +94,7 @@ test/core/storage/ media_storage_test.dart
 `schemaVersion = 1`. No `onUpgrade` step exists yet; add one in `app_database.dart` whenever a table changes.
 
 ## Verification
-- `flutter analyze`: No issues found. · `flutter test --no-pub -r compact`: 78/78. · `flutter build web`: OK (web stubs compile).
+- `flutter analyze`: No issues found. · `flutter test --no-pub -r compact`: 83/83. · `flutter build web`: OK (web stubs compile).
 - Native SQLite ran on the Windows host test runner (in-memory and file-based through the background isolate); FTS5 is enabled in the bundled library. Device builds remain unverified (no toolchains, by instruction).
 
 ## Dependencies

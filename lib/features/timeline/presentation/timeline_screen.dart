@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vintage_journal/core/navigation/app_routes.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
+import 'package:vintage_journal/core/theme/vintage_glass.dart';
 import 'package:vintage_journal/features/timeline/application/timeline_providers.dart';
 import 'package:vintage_journal/features/timeline/presentation/desktop_home.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/backfill_strip.dart';
@@ -30,9 +31,19 @@ class TimelineScreen extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
-                  child: TimelineHeader(
-                    onSearch: () => context.push(AppRoutes.search),
-                    onTemplates: () => context.push(AppRoutes.templates),
+                  child: Stack(
+                    children: [
+                      const Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: FrostedFadeEdge(height: 132),
+                      ),
+                      TimelineHeader(
+                        onSearch: () => context.push(AppRoutes.search),
+                        onTemplates: () => context.push(AppRoutes.templates),
+                      ),
+                    ],
                   ),
                 ),
                 const SliverToBoxAdapter(child: MobileMoodCheckin()),

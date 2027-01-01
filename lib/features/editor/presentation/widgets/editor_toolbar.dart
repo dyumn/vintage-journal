@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/theme/vintage_glass.dart';
 
 /// One of the seven bottom-bar tools (plan §3.2-3).
 enum EditorTool { textStyle, paper, lists, media, audio, timestamp, align }
@@ -51,43 +52,53 @@ class EditorToolbar extends StatelessWidget {
     );
     if (desktop) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: DesktopPane.editorFolioMax),
-            child: Container(
-              key: const ValueKey('editor-toolbar'),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: colors.bgSurface,
-                borderRadius: BorderRadius.circular(VintageRadii.pill),
-                border: Border.all(color: colors.borderHairline),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: Theme.of(context).brightness == Brightness.dark
-                          ? 0.36
-                          : 0.09,
-                    ),
-                    blurRadius: 18,
-                    offset: const Offset(0, 5),
+        padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: DesktopPane.editorFolioMax,
+                ),
+                child: VintageGlassSurface(
+                  key: const ValueKey('editor-toolbar'),
+                  borderRadius: BorderRadius.circular(VintageRadii.pill),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
                   ),
-                ],
+                  child: row,
+                ),
               ),
-              child: row,
             ),
-          ),
+            const SizedBox(height: 4),
+            const FrostedFadeEdge(height: 18, fromTop: false),
+          ],
         ),
       );
     }
     return Material(
-      color: colors.bgCanvas,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-          child: row,
-        ),
+      type: MaterialType.transparency,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          VintageGlassSurface(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(VintageRadii.folio),
+            ),
+            shadows: const [],
+            padding: EdgeInsets.zero,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+                child: row,
+              ),
+            ),
+          ),
+          const FrostedFadeEdge(height: 10, fromTop: false),
+        ],
       ),
     );
   }
