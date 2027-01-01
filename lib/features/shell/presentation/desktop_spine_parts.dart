@@ -4,6 +4,7 @@ import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/theme_settings.dart';
 import 'package:vintage_journal/core/theme/ui_text.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/theme/vintage_glass.dart';
 import 'package:vintage_journal/features/shell/presentation/shell_destinations.dart';
 import 'package:vintage_journal/features/timeline/presentation/widgets/date_labels.dart';
 
@@ -42,23 +43,25 @@ class _SpineNavItemState extends State<SpineNavItem> {
           key: ValueKey('spine-nav-${widget.destination.label}'),
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
-          child: AnimatedContainer(
+          child: VintageGlassSurface(
+            borderRadius: BorderRadius.circular(VintageRadii.pill),
+            blur: 14,
+            tint: ink,
+            opacity: selected
+                ? 0.16
+                : _hovered
+                ? 0.10
+                : 0.0,
             duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(
+            border: Border.all(
               color: selected
-                  ? ink.withValues(alpha: 0.14)
+                  ? ink.withValues(alpha: 0.22)
                   : _hovered
-                  ? ink.withValues(alpha: 0.09)
+                  ? ink.withValues(alpha: 0.18)
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(VintageRadii.pill),
-              border: Border.all(
-                color: _hovered && !selected
-                    ? ink.withValues(alpha: 0.18)
-                    : Colors.transparent,
-              ),
             ),
+            shadows: const [],
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(
               children: [
                 Icon(

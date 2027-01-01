@@ -15,32 +15,27 @@ class AppBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = VintageColors.of(context);
     return BottomAppBar(
       padding: EdgeInsets.zero,
-      color: colors.bgSurface,
+      color: Colors.transparent,
       elevation: 0,
+      surfaceTintColor: Colors.transparent,
       notchMargin: 6,
       shape: const CircularNotchedRectangle(),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colors.borderHairline)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                for (var index = 0; index < shellDestinations.length; index++) ...[
-                  // Center slot: left free for the raised `+` button.
-                  if (index == 2) const Expanded(child: SizedBox.shrink()),
-                  Expanded(
-                    child: _BottomSlot(shell: shell, index: index),
-                  ),
-                ],
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (var index = 0; index < shellDestinations.length; index++) ...[
+                // Center slot: left free for the raised `+` button.
+                if (index == 2) const Expanded(child: SizedBox.shrink()),
+                Expanded(
+                  child: _BottomSlot(shell: shell, index: index),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),

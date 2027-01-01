@@ -5,6 +5,7 @@ import 'package:vintage_journal/core/theme/font_preset.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/shad_theme.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/theme/vintage_glass.dart';
 import 'package:vintage_journal/core/theme/vintage_typography.dart';
 
 /// Mobile: bottom sheet. Desktop (`>= 720 px`): compact centered [ShadDialog]
@@ -14,21 +15,25 @@ Future<T?> showCompactPicker<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
-  final colors = VintageColors.of(context);
   final brightness = Theme.of(context).brightness;
   final desktop = MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedMin;
   if (!desktop) {
+    const radius = BorderRadius.vertical(
+      top: Radius.circular(VintageRadii.folio),
+    );
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: colors.bgSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(VintageRadii.folio),
-        ),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: radius),
+      builder: (_) => VintageGlassSurface(
+        borderRadius: radius,
+        shadows: const [],
+        padding: EdgeInsets.zero,
+        child: Builder(builder: builder),
       ),
-      builder: builder,
     );
   }
 
@@ -132,18 +137,23 @@ class _PickerDialog extends StatelessWidget {
     return _PickerMotion(
       child: ShadDialog(
         radius: BorderRadius.circular(VintageRadii.folio),
-        backgroundColor: colors.bgSurface,
+        backgroundColor: Colors.transparent,
         border: Border.all(color: colors.borderHairline),
         shadows: vintageSheetShadow(brightness),
         padding: EdgeInsets.zero,
         closeIcon: Icon(Icons.close, size: 18, color: colors.inkSecondary),
         constraints: constraints,
-        child: Material(
-          type: MaterialType.transparency,
-          child: ConstrainedBox(
-            key: const ValueKey('compact-picker'),
-            constraints: constraints,
-            child: builder(context),
+        child: VintageGlassSurface(
+          borderRadius: BorderRadius.circular(VintageRadii.folio),
+          border: const Border(),
+          shadows: const [],
+          child: Material(
+            type: MaterialType.transparency,
+            child: ConstrainedBox(
+              key: const ValueKey('compact-picker'),
+              constraints: constraints,
+              child: builder(context),
+            ),
           ),
         ),
       ),
@@ -171,11 +181,41 @@ Future<DateTime?> showFramedDatePicker(
     barrierColor: barrierColor,
     barrierLabel: barrierLabel,
     transitionDuration: const Duration(milliseconds: 180),
-    pageBuilder: (context, animation, secondaryAnimation) => DatePickerDialog(
-      initialDate: initialDate,
-      firstDate: firstDate,
-      lastDate: lastDate,
-    ),
+    pageBuilder: (context, animation, secondaryAnimation) {
+      var selected = initialDate;
+      return Center(
+        child: VintageGlassSurface(
+          borderRadius: BorderRadius.circular(VintageRadii.folio),
+          shadows: vintageSheetShadow(brightness),
+          child: Material(
+            type: MaterialType.transparency,
+            child: StatefulBuilder(
+              builder: (context, setState) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(width: 326, height: 336, child: CalendarDatePicker(
+                    initialDate: initialDate, firstDate: firstDate, lastDate: lastDate,
+                    onDateChanged: (d) => setState(() => selected = d),
+                  )),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).pop(selected),
+                        child: const Text('OK'),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final curved = animation.drive(CurveTween(curve: Curves.easeOutCubic));
       return FadeTransition(

@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/ui_text.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/theme/vintage_glass.dart';
 
 /// Editor top bar: Back arrow, title + caption (date/time) and the sage Save
 /// pill. On desktop (`>= 720 px`) it also shows Mood / Notebook pills and an
@@ -129,18 +130,24 @@ class EditorTopBar extends StatelessWidget {
       },
       child: Material(
         color: colors.bgCanvas,
-        child: SafeArea(
-          bottom: false,
-          child: desktop
-              ? Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: DesktopPane.editorFolioMax,
-                    ),
-                    child: content,
-                  ),
-                )
-              : content,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SafeArea(
+              bottom: false,
+              child: desktop
+                  ? Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: DesktopPane.editorFolioMax,
+                        ),
+                        child: content,
+                      ),
+                    )
+                  : content,
+            ),
+            const FrostedFadeEdge(height: 14),
+          ],
         ),
       ),
     );

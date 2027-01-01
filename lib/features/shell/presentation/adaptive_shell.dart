@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/theme/vintage_glass.dart';
 import 'package:vintage_journal/core/theme/vintage_textures.dart';
 
 import 'app_bottom_bar.dart';
@@ -66,7 +67,24 @@ class AdaptiveShell extends StatelessWidget {
           floatingActionButton: const NewEntryButton(),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerDocked,
-          bottomNavigationBar: AppBottomBar(shell: navigationShell),
+          bottomNavigationBar: VintageGlassSurface(
+            borderRadius: BorderRadius.zero,
+            border: Border(
+              top: BorderSide(color: colors.borderHairline),
+            ),
+            shadows: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? 0.32
+                      : 0.08,
+                ),
+                blurRadius: 18,
+                offset: const Offset(0, -4),
+              ),
+            ],
+            child: AppBottomBar(shell: navigationShell),
+          ),
         );
       },
     );
