@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vintage_journal/core/db/app_database.dart';
+import 'package:vintage_journal/core/theme/mood_symbols.dart';
+import 'package:vintage_journal/core/theme/ui_text.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
 
 /// `#RRGGBB` (or `#AARRGGBB`) to [Color]; null when malformed.
@@ -11,26 +13,53 @@ Color? parseHexColor(String hex) {
   return value == null ? null : Color(value);
 }
 
-/// Mood pill: the mood's pastel tinted over the paper, labelled with its name.
+/// Mood pill: the mood's pastel tinted over the paper, symbolic icon and name.
 class MoodBadge extends StatelessWidget {
-  const MoodBadge({super.key, required this.mood});
+  const MoodBadge({super.key, required this.mood, this.compact = false});
 
   final Mood mood;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final colors = VintageColors.of(context);
-    final tint = parseHexColor(mood.colorHex) ?? colors.accentPrimary;
+    final tint = parseHexColor(mood.colorHex) ?? moodPastelTint(mood.label);
+    final iconSize = compact ? 12.0 : 13.0;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 3)
+          : const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(tint.withValues(alpha: 0.32), colors.bgElevated),
+        color: Color.alphaBlend(
+          tint.withValues(alpha: compact ? 0.42 : 0.34),
+          colors.bgElevated,
+        ),
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tint.withValues(alpha: 0.55)),
       ),
-      child: Text(
-        mood.label,
-        style: theme.textTheme.labelLarge?.copyWith(color: colors.inkPrimary),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            moodSymbolForLabel(mood.label),
+            size: iconSize,
+            color: colors.inkPrimary,
+          ),
+          SizedBox(width: compact ? 4 : 5),
+          Flexible(
+            child: Text(
+              mood.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: uiLabelStyle(
+                context,
+                size: compact ? 12.5 : 14,
+                weight: FontWeight.w600,
+                color: colors.inkPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

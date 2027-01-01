@@ -24,11 +24,22 @@ class VintageJournalApp extends ConsumerWidget {
       title: 'Vintage Journal',
       debugShowCheckedModeBanner: false,
       theme: theme,
+      themeAnimationDuration: const Duration(milliseconds: 240),
+      themeAnimationCurve: Curves.easeOutCubic,
+      scrollBehavior: const VintageScrollBehavior(),
       routerConfig: router,
-      builder: (context, child) => ShadTheme(
-        data: shadTheme,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) =>
+          ShadTheme(data: shadTheme, child: child ?? const SizedBox.shrink()),
     );
   }
+}
+
+/// Buttery, weighted scroll feel on every platform with always-scrollable
+/// containers so short folios still respond gently to drags.
+class VintageScrollBehavior extends MaterialScrollBehavior {
+  const VintageScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }

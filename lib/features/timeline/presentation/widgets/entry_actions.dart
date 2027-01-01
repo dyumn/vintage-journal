@@ -8,6 +8,11 @@ import 'package:vintage_journal/features/timeline/application/timeline_actions.d
 
 enum _EntryMenuAction { favorite, moveNotebook, recycleBin }
 
+const BoxConstraints _actionConstraints = BoxConstraints.tightFor(
+  width: 34,
+  height: 34,
+);
+
 /// Favorite heart, quick-add comment and the `...` overflow menu.
 class EntryActions extends ConsumerWidget {
   const EntryActions({super.key, required this.entry});
@@ -22,50 +27,57 @@ class EntryActions extends ConsumerWidget {
       children: [
         IconButton(
           tooltip: entry.isFavorite ? 'Remove favorite' : 'Favorite',
-          iconSize: 20,
+          iconSize: 18,
+          padding: EdgeInsets.zero,
+          constraints: _actionConstraints,
           visualDensity: VisualDensity.compact,
           icon: Icon(
             entry.isFavorite ? Icons.favorite : Icons.favorite_border,
-            color: entry.isFavorite ? colors.accentPrimary : colors.inkSecondary,
+            color: entry.isFavorite
+                ? colors.accentPrimary
+                : colors.inkSecondary,
           ),
           onPressed: () => unawaited(toggleFavorite(ref, entry)),
         ),
         IconButton(
           tooltip: 'Add comment',
-          iconSize: 20,
+          iconSize: 18,
+          padding: EdgeInsets.zero,
+          constraints: _actionConstraints,
           visualDensity: VisualDensity.compact,
           icon: Icon(Icons.add_comment_outlined, color: colors.inkSecondary),
           onPressed: () => showCommentSheet(context, ref, entry.id),
         ),
-        PopupMenuButton<_EntryMenuAction>(
-          tooltip: 'More actions',
-          padding: EdgeInsets.zero,
-          icon: Icon(Icons.more_horiz, color: colors.inkSecondary),
-          onSelected: (action) => _handle(context, ref, action),
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: _EntryMenuAction.favorite,
-              child: Text(entry.isFavorite ? 'Remove favorite' : 'Favorite'),
-            ),
-            const PopupMenuItem(
-              value: _EntryMenuAction.moveNotebook,
-              child: Text('Move to notebook…'),
-            ),
-            const PopupMenuItem(
-              value: _EntryMenuAction.recycleBin,
-              child: Text('Move to Recycle Bin'),
-            ),
-          ],
+        SizedBox(
+          width: 34,
+          height: 34,
+          child: PopupMenuButton<_EntryMenuAction>(
+            tooltip: 'More actions',
+            padding: EdgeInsets.zero,
+            iconSize: 18,
+            icon: Icon(Icons.more_horiz, color: colors.inkSecondary),
+            onSelected: (action) => _handle(context, ref, action),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _EntryMenuAction.favorite,
+                child: Text(entry.isFavorite ? 'Remove favorite' : 'Favorite'),
+              ),
+              const PopupMenuItem(
+                value: _EntryMenuAction.moveNotebook,
+                child: Text('Move to notebook…'),
+              ),
+              const PopupMenuItem(
+                value: _EntryMenuAction.recycleBin,
+                child: Text('Move to Recycle Bin'),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  void _handle(
-    BuildContext context,
-    WidgetRef ref,
-    _EntryMenuAction action,
-  ) {
+  void _handle(BuildContext context, WidgetRef ref, _EntryMenuAction action) {
     switch (action) {
       case _EntryMenuAction.favorite:
         unawaited(toggleFavorite(ref, entry));

@@ -61,7 +61,7 @@ void main() {
   ) async {
     final db = await pumpJournalApp(tester, surface: const Size(1440, 900));
     await tester.tap(find.byKey(const ValueKey('desktop-write-cta')));
-    await tester.pumpAndSettle();
+    await pumpFor(tester, 300);
     expect(find.byKey(const ValueKey('entry-editor')), findsOneWidget);
     expect(
       ShadTheme.of(
@@ -77,13 +77,13 @@ void main() {
     }) async {
       await tester.tap(trigger);
       await pumpFor(tester);
-      await tester.pumpAndSettle();
+      await pumpFor(tester, 250);
       if (find.byKey(const ValueKey('compact-picker')).evaluate().isEmpty) {
         // The notebook picker awaits a Drift stream before opening.
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 30)),
         );
-        await tester.pumpAndSettle();
+        await pumpFor(tester, 250);
       }
       expect(find.byKey(const ValueKey('compact-picker')), findsOneWidget);
       expect(content, findsOneWidget);
@@ -98,7 +98,7 @@ void main() {
       } else {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       }
-      await tester.pumpAndSettle();
+      await pumpFor(tester, 700);
       expect(find.byKey(const ValueKey('compact-picker')), findsNothing);
       expect(tester.takeException(), isNull);
     }

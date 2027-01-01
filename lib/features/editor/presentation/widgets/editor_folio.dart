@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/shad_theme.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/theme/vintage_textures.dart';
 
 /// Phase 3.6 editor paper: on desktop (`>= 720 px`) the canvas sits on a
 /// centered 780 px folio sheet (16 px radius, hairline border, soft shadow)
@@ -30,7 +31,13 @@ class EditorFolio extends StatelessWidget {
             dark ? Brightness.dark : Brightness.light,
           ),
         ),
-        child: child,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            child,
+            const Positioned.fill(child: PaperGrainOverlay()),
+          ],
+        ),
       ),
     );
   }

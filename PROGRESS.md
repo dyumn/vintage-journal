@@ -1,6 +1,6 @@
 # PROGRESS — Vintage Journal (Flutter, Windows + Android)
 
-Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3.6 complete** (2026-12-31) · Next: **Phase 4** (`phase-4-calendar-shelf`)
+Plan: `JOURNAL_APP_MASTER_PLAN.md` · **Phase 3.7 complete** (2027-01-01) · Next: **Phase 4** (`phase-4-calendar-shelf`)
 SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `com.vintagejournal` (placeholder — change before release)
 
 ## Status by phase
@@ -12,6 +12,7 @@ SDK: Flutter 3.41.4 stable / Dart 3.11.1 · Package `vintage_journal` · Org `co
 | 3 Rich editor, media & templates | done | **editor create/edit, metadata pickers, template handoff and Inspiration multi-select pass** — 58/58 tests, analyze clean |
 | 3.5 Desktop UX, web preview & vintage polish | done | **3-pane Home, folio editor, compact pickers and mobile bottom bar pass** — 61/61 tests, analyze clean |
 | 3.6 shadcn_ui integration & vintage polish | done | **vintage ShadTheme in Light/Dark, desktop editor pickers and Home/Profile polish pass** — 67/67 tests, analyze clean |
+| 3.7 Tactile polish: illustrations, textures, mood symbols & micro-motion | done | **UX audit polish, editor Zen/autosave/shortcuts, shared folios and textures pass** — 78/78 tests, analyze clean |
 | 4 Calendar, Shelf & Book Spread | next | — |
 
 ## Phase 1 deliverables (`lib/core/db`, `lib/core/storage`; hand-written files < 300 lines, largest 187)
@@ -65,6 +66,20 @@ test/core/storage/ media_storage_test.dart
 - Desktop Home (`>= 1100 px`): 3-pane spacing and oversized antique date hero refined; today's cards, pastel mood strip and companion rail adopt `ShadCard`/`ShadBadge` surfaces in both modes. Profile uses `ShadCard` sections and a segmented Classic/Axis control; footer now reads `Vintage Journal`. Mobile 5-slot bottom bar unchanged.
 - Tests added: `test/features/shell/shad_theme_test.dart` — Light/Dark token mapping, serif preset updates, and all six desktop editor pickers opening at `<= 420 px` and dismissing cleanly via Escape or outside tap.
 
+## Phase 3.7 deliverables (`assets/illustrations`, `lib/core/theme`, `lib/core/widgets`, `lib/features/editor`, `lib/features/timeline`, `lib/features/shell`)
+- Registered `assets/illustrations/` in `pubspec.yaml`; added `lib/core/theme/vintage_textures.dart` with `VintageIllustrations` paths, zero-lag `PaperGrainOverlay` (3.5% deterministic grain), `LinenSpineSurface` (linen weave + 7px hinge shadow), `VNotchBookmarkRibbon` (sage `#4E6E5D` / `#7EA38F`) and `BotanicalIllustration` (Light `BlendMode.multiply`; Dark luminance-invert warm parchment `#E4E2DD` at 15%, with `errorBuilder` fallback). Applied grain to the outer desktop canvas, Home folio and editor folio; sprig sits beside the date hero; the companion card switches `quiet_moment_window.png` / `_dark.png` via a 240ms `AnimatedSwitcher` inside a 12px `ClipRRect`; ginkgo tucks into empty states; ribbon hangs on the On-this-day card.
+- Editor title is now borderless (`border` / `enabledBorder` / `focusedBorder`: `InputBorder.none`, zero padding). Added `lib/core/theme/mood_symbols.dart` mapping all 8 moods to distinct Lucide symbols (`sun`, `sparkles`, `leaf`, `cloud`, `moon`, `cloudRain`, `cloudFog`, `flame`) with individual pastel tints across desktop Home pills, entry badges and the mood picker/mobile strip.
+- Micro-motion: `MaterialApp.router` theme transition 240ms `easeOutCubic`; desktop pickers enter with 180ms fade + 0.96→1.0 scale + 6px rise; 150ms hover states on entry cards, mood/backfill pills and spine nav items (cards lift 2px); 180ms tab fade on desktop.
+- Tests added: `test/features/editor/tactile_polish_test.dart` (distinct mood symbols, borderless title, textures/illustrations in Light & Dark).
+- UX audit polish (branch `phase-3.7-tactile-polish`):
+  - Shared `DesktopFolioScaffold` (`lib/core/widgets/desktop_folio_scaffold.dart`): centered elevated folio (`maxWidth 820`, 16px radius, hairline border, soft shadow, `PaperGrainOverlay`) on desktop `>= 720px`, comfortable full-width padding on mobile. Profile and the Calendar/Review stubs now use it so no screen stretches across 1920px.
+  - Desktop Home: new `DesktopDailyPrompt` rotates one of 8 calm literary prompts with a shuffle icon; tapping the prompt opens a new entry pre-seeded with it. Below mood check-in, the non-today list is no longer capped at 6 entries and is labelled `Earlier this month` (or `Recent entries` / selected month) with a gentle empty state.
+  - Typography: added `lib/core/theme/ui_text.dart` (`uiLabelStyle`) using the preset's readable body serif in sentence case for mood pills, metadata chips, backfill dates, timestamps, secondary buttons and navigation labels; titles/dates/quotes/prose keep the antique display faces and `AppTheme` preset labels stay unchanged for theme tests.
+  - Editor: single Mood control inside the folio (`EditorMoodControl`) with an 8-symbol inline row that collapses into a clickable pastel pill; removed duplicated Mood pills from the top bar and old mobile selector. Auto-focus on new entries (title if empty, otherwise body), live word count + save state footer (`EditorStatusFooter`), 2s debounced silent autosave for existing entries, and Zen mode (`LucideIcons.maximize2`/`minimize2`, tooltip `Zen mode`) that fades/collapses metadata and formatting toolbar. Editor split into `part` files to stay under 300 lines.
+  - Botanicals: Light mode applies a levels matrix (near-white >245 to pure white) plus radial-edge `ShaderMask` and multiplies against `bgCanvas` (`#F5F1E6`) so no square halo shows; extracted to `botanical_illustration.dart` part.
+  - Shortcuts: desktop `Ctrl+Shift+D` toggles Light/Dark alongside `Ctrl+N`, `Ctrl+S`, `Ctrl+K`, `Ctrl+1..4`; compact pickers pull focus and guarantee Escape dismissal even with editor autofocus.
+  - Tests added: `test/features/shell/ux_audit_polish_test.dart` (Profile folio width, earlier entries + prompt shuffle, editor word count/single mood/Zen toggle, `Ctrl+Shift+D` theme toggle).
+
 ## Phase 0 recap
 `lib/core/theme/` — design tokens (`vintage_colors.dart`), 7 book-cloth swatches (`book_cloth.dart`), 4 font presets (`font_preset.dart`), `buildAppTheme()` / `buildTextTheme()`, `VintageLabel`, `ReadingWidth` 680-720 px, `AppBreakpoint.expandedMin` = 720 px, Riverpod `themeSettingsProvider` / `appThemeDataProvider`. 5 bundled font families (IM Fell English + SC, Baskervville, Sorts Mill Goudy, Old Standard TT). Demo home: `lib/features/settings/presentation/theme_preview_screen.dart` (to be replaced by the shell in Phase 2).
 
@@ -72,7 +87,7 @@ test/core/storage/ media_storage_test.dart
 `schemaVersion = 1`. No `onUpgrade` step exists yet; add one in `app_database.dart` whenever a table changes.
 
 ## Verification
-- `flutter analyze`: No issues found. · `flutter test`: 67/67. · `flutter build web`: OK (web stubs compile).
+- `flutter analyze`: No issues found. · `flutter test --no-pub -r compact`: 78/78. · `flutter build web`: OK (web stubs compile).
 - Native SQLite ran on the Windows host test runner (in-memory and file-based through the background isolate); FTS5 is enabled in the bundled library. Device builds remain unverified (no toolchains, by instruction).
 
 ## Dependencies

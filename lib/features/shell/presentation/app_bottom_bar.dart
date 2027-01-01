@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:vintage_journal/core/theme/ui_text.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
-import 'package:vintage_journal/core/theme/vintage_label.dart';
 
 import 'shell_destinations.dart';
 
@@ -67,7 +67,15 @@ class _BottomSlot extends StatelessWidget {
         children: [
           Icon(selected ? destination.selectedIcon : destination.icon, color: color),
           const SizedBox(height: 2),
-          VintageLabel(destination.label, style: TextStyle(color: color)),
+          Text(
+            destination.label,
+            style: uiLabelStyle(
+              context,
+              size: 11.5,
+              weight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: color,
+            ),
+          ),
         ],
       ),
     );

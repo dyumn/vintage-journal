@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await pumpFor(tester, 300);
     expect(find.text('For today'), findsOneWidget);
   });
 
@@ -73,7 +73,7 @@ void main() {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    await tester.pumpAndSettle();
+    await pumpFor(tester, 300);
     expect(find.text('For today'), findsOneWidget);
   });
 }

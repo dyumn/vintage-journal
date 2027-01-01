@@ -44,8 +44,8 @@ final inspirationCategoriesProvider = FutureProvider<List<Template>>((ref) async
   return repo.getInspiration();
 });
 
-/// `Inspiration` sub-tab: 5 category icon pills, multi-select prompt rows,
-/// sticky `Selected topics (N)` footer with the write CTA.
+/// `Inspiration` sub-tab: category pills, selectable prompt cards in a
+/// responsive grid, and a footer pinned inside the folio width.
 class InspirationTab extends ConsumerStatefulWidget {
   const InspirationTab({super.key, required this.onWrite});
 
@@ -62,6 +62,8 @@ class _InspirationTabState extends ConsumerState<InspirationTab> {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
+    final desktop =
+        MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedMin;
     return Column(
       children: [
         Expanded(
@@ -72,21 +74,33 @@ class _InspirationTabState extends ConsumerState<InspirationTab> {
               final current = _categories
                   .where((c) => c.template.name == active)
                   .firstOrNull;
+              final prompts = current?.prompts ?? const <String>[];
+              final selected = ref.watch(selectedPromptsProvider);
               return Column(
                 children: [
                   _pillRow(context, active),
                   Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                      children: [
-                        for (final p in current?.prompts ?? const <String>[])
-                          _PromptRow(
-                            key: ValueKey('prompt-$p'),
-                            prompt: p,
-                            selected: ref.watch(selectedPromptsProvider).contains(p),
-                            onTap: () => ref.read(selectedPromptsProvider.notifier).toggle(p),
-                          ),
-                      ],
+                    child: GridView.builder(
+                      key: const ValueKey('inspiration-grid'),
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: desktop ? 2 : 1,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        mainAxisExtent: 108,
+                      ),
+                      itemCount: prompts.length,
+                      itemBuilder: (context, index) {
+                        final prompt = prompts[index];
+                        return _PromptCard(
+                          key: ValueKey('prompt-$prompt'),
+                          prompt: prompt,
+                          selected: selected.contains(prompt),
+                          onTap: () => ref
+                              .read(selectedPromptsProvider.notifier)
+                              .toggle(prompt),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -104,7 +118,7 @@ class _InspirationTabState extends ConsumerState<InspirationTab> {
   Widget _pillRow(BuildContext context, String? active) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
       child: Row(
         children: [
           for (final c in _categories)
@@ -125,31 +139,48 @@ class _InspirationTabState extends ConsumerState<InspirationTab> {
 
   Widget _footer(BuildContext context, VintageColors colors) {
     final selected = ref.watch(selectedPromptsProvider);
-    return Material(
-      key: const ValueKey('inspiration-footer'),
-      color: colors.bgSurface,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Selected topics (${selected.length})',
-                  key: const ValueKey('selected-count'),
-                  style: Theme.of(context).textTheme.bodyMedium,
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colors.borderHairline)),
+      ),
+      child: Material(
+        key: const ValueKey('inspiration-footer'),
+        color: colors.bgSurface,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Selected topics (${selected.length})',
+                    key: const ValueKey('selected-count'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ),
-              ),
-              Flexible(
-                child: FilledButton(
+                const SizedBox(width: 12),
+                FilledButton(
                   key: const ValueKey('inspiration-write'),
-                  style: FilledButton.styleFrom(backgroundColor: colors.accentPrimary),
-                  onPressed: selected.isEmpty ? null : () => widget.onWrite(_args(selected)),
-                  child: const Text('Ready, going to write in my diary'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.accentPrimary,
+                    foregroundColor: theme.colorScheme.onPrimary,
+                    elevation: 0,
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    shape: const StadiumBorder(),
+                    textStyle: theme.textTheme.labelMedium,
+                  ),
+                  onPressed: selected.isEmpty
+                      ? null
+                      : () => widget.onWrite(_args(selected)),
+                  child: const Text('Use selected'),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -173,8 +204,8 @@ class _InspirationTabState extends ConsumerState<InspirationTab> {
   }
 }
 
-class _PromptRow extends StatelessWidget {
-  const _PromptRow({
+class _PromptCard extends StatelessWidget {
+  const _PromptCard({
     super.key,
     required this.prompt,
     required this.selected,
@@ -188,29 +219,39 @@ class _PromptRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
-    return Card(
+    final radius = BorderRadius.circular(14);
+    return Material(
       color: selected ? colors.bgElevated : colors.bgSurface,
-      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(VintageRadii.card),
+        borderRadius: radius,
         side: BorderSide(
           color: selected ? colors.accentPrimary : colors.borderHairline,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(VintageRadii.card),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.all(14),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 selected ? Icons.check_circle : Icons.circle_outlined,
                 size: 20,
                 color: selected ? colors.accentPrimary : colors.inkSecondary,
               ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(prompt)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  prompt,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(height: 1.4),
+                ),
+              ),
             ],
           ),
         ),

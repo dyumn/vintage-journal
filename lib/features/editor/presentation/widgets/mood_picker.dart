@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:vintage_journal/core/theme/mood_symbols.dart';
+import 'package:vintage_journal/core/theme/ui_text.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/widgets/tactile_motion.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/editor_date_header.dart';
 import 'package:vintage_journal/features/editor/presentation/widgets/picker_layout.dart';
 
@@ -56,11 +59,7 @@ Future<({int? moodId})?> showMoodPicker(
 
 /// Desktop header trigger that replaces the inline mobile mood strip.
 class MoodTriggerPill extends StatelessWidget {
-  const MoodTriggerPill({
-    super.key,
-    required this.mood,
-    required this.onTap,
-  });
+  const MoodTriggerPill({super.key, required this.mood, required this.onTap});
 
   final MoodRow? mood;
   final VoidCallback onTap;
@@ -68,14 +67,21 @@ class MoodTriggerPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
-    final theme = Theme.of(context);
     final selected = mood;
     final tint = selected == null
         ? colors.inkSecondary
-        : (_parse(selected.colorHex) ?? colors.accentPrimary);
+        : (_parse(selected.colorHex) ?? moodPastelTint(selected.label));
     return Material(
-      color: colors.bgElevated,
-      shape: StadiumBorder(side: BorderSide(color: colors.borderHairline)),
+      color: selected == null
+          ? colors.bgElevated
+          : Color.alphaBlend(tint.withValues(alpha: 0.34), colors.bgElevated),
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected == null
+              ? colors.borderHairline
+              : tint.withValues(alpha: 0.6),
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const ValueKey('pill-mood'),
@@ -86,28 +92,22 @@ class MoodTriggerPill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected == null
-                      ? Colors.transparent
-                      : Color.alphaBlend(
-                          tint.withValues(alpha: 0.72),
-                          colors.bgSurface,
-                        ),
-                  border: Border.all(
-                    color: selected == null
-                        ? colors.inkSecondary
-                        : colors.accentPrimary,
-                  ),
-                ),
+              Icon(
+                selected == null
+                    ? Icons.mood_outlined
+                    : moodSymbolForLabel(selected.label),
+                size: 15,
+                color: selected == null
+                    ? colors.inkSecondary
+                    : colors.inkPrimary.withValues(alpha: 0.8),
               ),
               const SizedBox(width: 7),
               Text(
                 selected?.label ?? 'Mood',
-                style: theme.textTheme.labelMedium?.copyWith(
+                style: uiLabelStyle(
+                  context,
+                  size: 13,
+                  weight: FontWeight.w600,
                   color: colors.inkPrimary,
                 ),
               ),
@@ -136,52 +136,70 @@ class _MoodChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VintageColors.of(context);
-    final theme = Theme.of(context);
-    final tint = _parse(mood.colorHex) ?? colors.accentPrimary;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 68,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? Color.alphaBlend(tint.withValues(alpha: 0.30), colors.bgSurface)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? colors.accentPrimary : colors.borderHairline,
+    final tint = _parse(mood.colorHex) ?? moodPastelTint(mood.label);
+    return HoverLift(
+      lift: 0,
+      builder: (context, hovered) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          width: 68,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(
+              tint.withValues(alpha: selected || hovered ? 0.34 : 0.16),
+              colors.bgSurface,
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? colors.accentPrimary
+                  : hovered
+                  ? tint.withValues(alpha: 0.7)
+                  : colors.borderHairline,
+            ),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color.alphaBlend(
-                  tint.withValues(alpha: 0.72),
-                  colors.bgSurface,
-                ),
-              ),
-              child: Icon(
-                Icons.sentiment_satisfied_alt_outlined,
-                size: 18,
-                color: colors.inkPrimary.withValues(alpha: 0.72),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color.alphaBlend(
+                        tint.withValues(alpha: 0.72),
+                        colors.bgSurface,
+                      ),
+                    ),
+                    child: Icon(
+                      moodSymbolForLabel(mood.label),
+                      size: 17,
+                      color: colors.inkPrimary.withValues(alpha: 0.78),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    mood.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: uiLabelStyle(
+                      context,
+                      size: 11.5,
+                      weight: FontWeight.w600,
+                      color: colors.inkPrimary,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              mood.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.inkPrimary,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

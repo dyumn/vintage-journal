@@ -4,7 +4,13 @@ import 'package:vintage_journal/core/theme/vintage_colors.dart';
 import 'package:vintage_journal/features/editor/application/quill_text.dart';
 
 const List<String> _weekdays = [
-  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
 ];
 
 String weekdayLong(DateTime d) => _weekdays[d.weekday - 1];
@@ -101,109 +107,15 @@ class EditorDateHeader extends StatelessWidget {
 String _shortWeekday(DateTime d) =>
     const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d.weekday - 1];
 
-/// Horizontal strip of circular mood swatches from `MoodRepository`.
-/// Tapping the selected mood clears it.
-class MoodSelector extends StatelessWidget {
-  const MoodSelector({
-    super.key,
-    required this.moods,
-    required this.selectedId,
-    required this.onSelect,
-  });
-
-  final List<MoodRow> moods;
-  final int? selectedId;
-  final ValueChanged<int?> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Mood', style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 56,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: moods.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, i) {
-              final m = moods[i];
-              final selected = m.id == selectedId;
-              return _MoodCircle(
-                key: ValueKey('mood-${m.id}'),
-                mood: m,
-                selected: selected,
-                onTap: () => onSelect(selected ? null : m.id),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Minimal mood shape so this widget stays free of database classes.
 class MoodRow {
-  const MoodRow({required this.id, required this.label, required this.colorHex});
+  const MoodRow({
+    required this.id,
+    required this.label,
+    required this.colorHex,
+  });
 
   final int id;
   final String label;
   final String colorHex;
-}
-
-class _MoodCircle extends StatelessWidget {
-  const _MoodCircle({
-    super.key,
-    required this.mood,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final MoodRow mood;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = VintageColors.of(context);
-    return Tooltip(
-      message: mood.label,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _parse(mood.colorHex),
-                border: Border.all(
-                  color: selected ? colors.accentPrimary : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              mood.label,
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-Color _parse(String hex) {
-  var h = hex.replaceFirst('#', '');
-  if (h.length == 6) h = 'FF$h';
-  return Color(int.parse(h, radix: 16));
 }

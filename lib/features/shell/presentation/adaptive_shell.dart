@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vintage_journal/core/theme/layout_tokens.dart';
 import 'package:vintage_journal/core/theme/vintage_colors.dart';
+import 'package:vintage_journal/core/theme/vintage_textures.dart';
 
 import 'app_bottom_bar.dart';
 import 'app_rail.dart';
@@ -25,17 +26,25 @@ class AdaptiveShell extends StatelessWidget {
         final width = constraints.maxWidth;
         final colors = VintageColors.of(context);
         if (width >= AppBreakpoint.desktopMin) {
+          final tabbed = _TabFade(
+            index: navigationShell.currentIndex,
+            child: navigationShell,
+          );
           return ShellShortcuts(
             shell: navigationShell,
-            child: ColoredBox(
-              color: colors.bgCanvas,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DesktopSpine(shell: navigationShell),
-                  Expanded(child: navigationShell),
-                ],
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: colors.bgCanvas),
+                const Positioned.fill(child: PaperGrainOverlay()),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DesktopSpine(shell: navigationShell),
+                    Expanded(child: tabbed),
+                  ],
+                ),
+              ],
             ),
           );
         }
@@ -55,10 +64,52 @@ class AdaptiveShell extends StatelessWidget {
         return Scaffold(
           body: navigationShell,
           floatingActionButton: const NewEntryButton(),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
           bottomNavigationBar: AppBottomBar(shell: navigationShell),
         );
       },
     );
+  }
+}
+
+/// 180ms ease-out fade whenever the main desktop tab changes.
+class _TabFade extends StatefulWidget {
+  const _TabFade({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<_TabFade>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
+  late final Animation<double> _opacity = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void didUpdateWidget(covariant _TabFade oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(opacity: _opacity, child: widget.child);
   }
 }
